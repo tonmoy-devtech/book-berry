@@ -6,13 +6,15 @@ import toast from 'react-hot-toast';
 import { FaGithub, FaGoogle } from 'react-icons/fa6';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import app from '../../../firebase.config';
-import { setAuthToken } from '../../api/auth';
+import { friendlyAuthError, isSilentAuthError } from '../../api/authErrors';
 import { AuthContext } from '../Context/AuthProvider';
+import AuthShell, { Field, inputClass } from '../Shared/AuthShell';
+import loginImg from '../../assets/images/login.jpg';
 
 
 const Login = () => {
-    const { register, handleSubmit,formState: { errors },getValues } = useForm();
-    const {signIn,logInWithGoogle,signInWithGithub}=useContext(AuthContext);
+    const { register, handleSubmit,formState: { errors, isSubmitting },getValues } = useForm();
+    const {signIn,logInWithGoogle,signInWithGithub,setLoading}=useContext(AuthContext);
     const [loginError,setLoginError]=useState('');
     const location =useLocation();
     const navigate = useNavigate ();
@@ -22,10 +24,10 @@ const Login = () => {
     
     const handleLogin=data=>{ 
             setLoginError('');
-        signIn(data.email, data.password)
+        return signIn(data.email, data.password)
         .then(result=>{
             console.log(result);
-            setAuthToken(data.email)
+            // The API access token is issued by AuthProvider once Firebase reports the sign-in.
             const user=result.user;
             console.log(user);
 
@@ -38,7 +40,8 @@ const Login = () => {
         })
         .catch(error=>{
             console.log(error)
-            setLoginError(error.message)
+            setLoading(false)
+            setLoginError(friendlyAuthError(error))
         });
 
     }
@@ -54,7 +57,11 @@ const Login = () => {
             navigate(from,{replace:true});
                 
             })
-            .catch(error=>console.error(error))
+            .catch(error=>{
+                console.error(error)
+                setLoading(false)
+                if (!isSilentAuthError(error)) toast.error(friendlyAuthError(error))
+            })
         }
 
         const githubProvider=new GithubAuthProvider();
@@ -68,6 +75,8 @@ const Login = () => {
             })
             .catch(error=>{
                 console.log(error);
+                setLoading(false);
+                if (!isSilentAuthError(error)) toast.error(friendlyAuthError(error))
             })   
         }
 
@@ -78,76 +87,70 @@ const Login = () => {
             console.log('Email value:', email);
     
             if (!email) {
-                alert('Please enter an email');
+                toast.error('Enter your email above first, then click "Forgot password?"');
                 return;
             } else if (!/^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/.test(email)) {
-                alert('Please write a valid email');
+                toast.error('Please enter a valid email address');
                 return;
             }
     
             const auth = getAuth(app);
             sendPasswordResetEmail(auth, email)
                 .then(() => {
-                    alert('Please check your email')
-                    toast.success('Email has been sent!!')
+                    toast.success('Password reset email sent. Please check your inbox.')
                 })
                 .catch(error => {
                     console.log(error);
+                    toast.error(friendlyAuthError(error))
                 })
         }
 
     return (
-        <div className='py-6 lg:py-16 mb-5 md:flex gap-20  items-center '>
-            <div>
-                <img src='https://i.ibb.co/8dqDsyN/login.jpg' className='w-[300px] lg:w-[600px] mx-auto md:mx-0'>
-                </img>
-            </div>
+        <AuthShell
+            image={loginImg}
+            imageAlt="Person signing in on a phone"
+            panelTitle="Welcome back, reader!"
+            panelText="Pick up right where you left off. Your next favourite book is waiting."
+        >
+            <h1 className="text-3xl font-bold">Log in</h1>
+            <p className="mt-1 opacity-70">Enter your details to access your account.</p>
 
-            <div className='w-96 p-10 bg-[#00897B] rounded text-white mx-auto md:mx-0'>
-                <h2 className='text-2xl font-bold text-center mb-5'>Please Login Here!</h2>
-                <form onSubmit={handleSubmit(handleLogin)}>
+            <form onSubmit={handleSubmit(handleLogin)} className="mt-8 space-y-5" noValidate>
+                <Field label="Email" htmlFor="login-email" error={errors.email?.message}>
+                    <input id="login-email" type="email" autoComplete="email" placeholder="you@example.com"
+                        {...register("email",{required:"Email Address is required"})} className={inputClass}/>
+                </Field>
 
-                    
-                    <div className="form-control w-full max-w-xs text-black">
-                        <label className="label">
-                            <span className="label-text text-xl font-semibold text-white">Email</span>
-                            
-                        </label>
-                        <input type="email" {...register("email",{required:"Email Address is required"})} className="input input-bordered w-full max-w-xs"/>
-                        {errors.email && <p role="alert" className='text-red-400'>{errors.email?.message}</p>}
-                    </div>
-
-                    <div className="form-control w-full max-w-xs text-black ">
-                        <label className="label">
-                            <span className="label-text text-xl font-semibold text-white ">Password</span>
-                            
-                        </label>
-                        <input type="password" {...register("password",{required:"Password is required",
+                <Field
+                    label="Password"
+                    htmlFor="login-password"
+                    error={errors.password?.message}
+                    action={<button type="button" onClick={handleResetPassword} className="link link-hover text-sm text-[#00897B]">Forgot password?</button>}
+                >
+                    <input id="login-password" type="password" autoComplete="current-password" placeholder="Your password"
+                        {...register("password",{required:"Password is required",
                         minLength:{value:2,message:'Password must be 6 character or longer'}
-                        
-                        })} className="input input-bordered w-full max-w-xs"/>
-                        {errors.password && <p role="alert" className='text-red-400'>{errors.password?.message}</p>}
-                        <label className="label">
-                        
-                            <a onClick={handleResetPassword} className="label-text text-white text-sm md:text-lg underline cursor-pointer">Forget Password?</a>
-                            
-                        </label>
-                    </div>
-                    
-                   
-                    <input type="submit" className='btn w-full font-semibold hover:bg-warning bg-[#00897B] text-white' value='Login with Email' />
-                    <div>
-                        {loginError && <p className='text-red-600'>{loginError}</p>}
-                    </div>
-                </form>
-                <p className='py-2'>New to book-berry? <Link to='/signUp' className='text-blue-500 underline'>Create an account</Link></p>
-                <div className="divider text-xl font-semibold">OR</div>
-                <button onClick={handleSignInWithGoogle} className='btn w-full hover:bg-warning bg-[#00897B] text-white'><FaGoogle className='text-base'/> Login With Google</button>
-                <button  onClick={handleGitHub} className='btn w-full hover:bg-warning bg-[#00897B] text-white mt-2 md:mt-4'><FaGithub className='text-lg'/> Login With GitHub</button>
-                
+                        })} className={inputClass}/>
+                </Field>
+
+                {loginError && <div role="alert" className="alert alert-error py-2 text-sm">{loginError}</div>}
+
+                <button type="submit" disabled={isSubmitting} className="btn w-full border-none bg-[#00897B] text-white hover:bg-[#00695C]">
+                    {isSubmitting && <span className="loading loading-spinner loading-sm" />}
+                    Log in
+                </button>
+            </form>
+
+            <div className="divider my-6 text-sm opacity-70">or continue with</div>
+            <div className="grid grid-cols-2 gap-3">
+                <button type="button" onClick={handleSignInWithGoogle} className="btn btn-outline"><FaGoogle /> Google</button>
+                <button type="button" onClick={handleGitHub} className="btn btn-outline"><FaGithub /> GitHub</button>
             </div>
 
-        </div>
+            <p className="mt-8 text-center text-sm">
+                New to Book Berry? <Link to="/signUp" className="link font-semibold text-[#00897B]">Create an account</Link>
+            </p>
+        </AuthShell>
     );
 };
 

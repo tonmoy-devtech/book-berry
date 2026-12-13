@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { FaLocationArrow } from "react-icons/fa6";
 import { useLoaderData } from "react-router-dom";
 import Swal from 'sweetalert2';
+import { apiFetch } from '../../../api/client';
 
 const UpdateProducts = () => {
     const book=useLoaderData();
@@ -12,6 +13,7 @@ const UpdateProducts = () => {
     const [language,setLanguage]=useState(book.language);
     const [author,setAuthor]=useState(book.author);
     const [pages,setPages]=useState(book.pages);
+    const [stock,setStock]=useState(book.stock?.quantity ?? 0);
     const [price,setPrice]=useState(book.price);
     const [subject,setSubject]=useState(book.subject);
     const [description,setDescription]=useState(book.description);
@@ -26,11 +28,12 @@ const UpdateProducts = () => {
   const price=form.price.value;
   const subject=form.subject.value;
   const pages=form.pages.value;
+  const stock=form.stock.value;
   const author=form.author.value;
   const language=form.language.value;
   const description=form.description.value;
   const image_url=form.photo.value;
- const data={title,subject,description,image_url,price,pages,language,author};
+ const data={title,subject,description,image_url,price,pages,language,author,stock};
  
  Swal.fire({
     title: "Do you want to save the changes?",
@@ -39,17 +42,7 @@ const UpdateProducts = () => {
     denyButtonText: `Don't save`
   }).then((result)=>{
     if (result.isConfirmed) {
-        fetch(`https://book-berry-server.onrender.com/books/${book._id}`, {
-          method: "PATCH",
-          headers:{
-            "Content-type":"application/json",
-            authorization: `Bearer ${localStorage.getItem('access-token')}`
-        },
-        body:JSON.stringify(data),
-        })
-          .then((res) => {
-            return res.json();
-          })
+        apiFetch(`/books/${book._id}`, { method: "PATCH", body: data })
           .then((data) => {
             console.log(data);
             
@@ -58,7 +51,7 @@ const UpdateProducts = () => {
           })
           .catch((error) => {
             console.error('There was a problem with the fetch operation:', error);
-            Swal.fire("Changes are not saved", "", "info");
+            Swal.fire("Changes are not saved", error.message, "error");
           });
       }
   })
@@ -83,7 +76,7 @@ const UpdateProducts = () => {
                         title
                       </label>
                       <input
-                        className="w-full rounded-lg bg-[#C477B126] text-black shadow-sm shadow-black p-3 lg:pr-16 pr-3 text-sm" // Added pr-12 class for padding-right
+                        className="w-full rounded-lg bg-base-200 text-base-content border border-base-300 focus:border-[#00897B] focus:outline-none p-3 lg:pr-16 pr-3 text-sm" // Added pr-12 class for padding-right
                         placeholder="Type Food Name"
                         type="text"
                         id="title"
@@ -98,7 +91,7 @@ const UpdateProducts = () => {
                         Price
                       </label>
                       <input
-                        className="w-full rounded-lg bg-[#C477B126] text-black  shadow-sm shadow-black p-3 lg:pr-16 pr-3  text-sm"
+                        className="w-full rounded-lg bg-base-200 text-base-content border border-base-300 focus:border-[#00897B] focus:outline-none p-3 lg:pr-16 pr-3 text-sm"
                         placeholder="Type Price $"
                         type="number"
                         id="price"
@@ -116,7 +109,7 @@ const UpdateProducts = () => {
                       author
                       </label>
                       <input
-                        className="w-full rounded-lg bg-[#C477B126] text-black shadow-sm shadow-black p-3 lg:pr-16 pr-3 text-sm" // Added pr-12 class for padding-right
+                        className="w-full rounded-lg bg-base-200 text-base-content border border-base-300 focus:border-[#00897B] focus:outline-none p-3 lg:pr-16 pr-3 text-sm" // Added pr-12 class for padding-right
                         placeholder="Author Name"
                         type="text"
                         id="author"
@@ -131,12 +124,28 @@ const UpdateProducts = () => {
                       pages
                       </label>
                       <input
-                        className="w-full rounded-lg bg-[#C477B126] text-black  shadow-sm shadow-black p-3 lg:pr-16 pr-3  text-sm"
+                        className="w-full rounded-lg bg-base-200 text-base-content border border-base-300 focus:border-[#00897B] focus:outline-none p-3 lg:pr-16 pr-3 text-sm"
                         placeholder="Input Page Count"
                         type="number"
                         id="pages"
                         value={pages}
                         onChange={(e)=>setPages(e.target.value)}
+                        required/>
+                    </div>
+                    <div>
+                      <h5 className="mb-2 text-[#00897B] text-base">Copies in stock *</h5>
+                      <label className="sr-only" htmlFor="stock">
+                      stock
+                      </label>
+                      <input
+                        className="w-full rounded-lg bg-base-200 text-base-content border border-base-300 focus:border-[#00897B] focus:outline-none p-3 lg:pr-16 pr-3 text-sm"
+                        placeholder="Input Stock Quantity"
+                        type="number"
+                        id="stock"
+                        min="0"
+                        step="1"
+                        value={stock}
+                        onChange={(e)=>setStock(e.target.value)}
                         required/>
                     </div>
                   </div>
@@ -148,7 +157,7 @@ const UpdateProducts = () => {
                       Subjects
                     </label>
                     <input
-                      className="w-full rounded-lg bg-[#C477B126] text-black shadow-sm shadow-black p-3 lg:pr-16 pr-3  text-sm"
+                      className="w-full rounded-lg bg-base-200 text-base-content border border-base-300 focus:border-[#00897B] focus:outline-none p-3 lg:pr-16 pr-3 text-sm"
                       placeholder="Type Subjects Name "
                       type="text"
                       id="subject"
@@ -163,7 +172,7 @@ const UpdateProducts = () => {
                       Photo
                     </label>
                     <input
-                      className="w-full rounded-lg bg-[#C477B126] text-black shadow-sm shadow-black p-3 lg:pr-16 pr-3  text-sm"
+                      className="w-full rounded-lg bg-base-200 text-base-content border border-base-300 focus:border-[#00897B] focus:outline-none p-3 lg:pr-16 pr-3 text-sm"
                       placeholder="Input Photo URL"
                       type="text"
                       id="photo"
@@ -179,7 +188,7 @@ const UpdateProducts = () => {
                   </label>
                   <h5 className="mb-2 text-[#00897B] text-base">Description *</h5>
                   <textarea
-                    className="w-full rounded-lg bg-[#C477B126] text-black shadow-sm shadow-black p-4 lg:pr-16 pr-3  text-sm"
+                    className="w-full rounded-lg bg-base-200 text-base-content border border-base-300 focus:border-[#00897B] focus:outline-none p-4 lg:pr-16 pr-3 text-sm"
                     placeholder="Write Description..."
                     rows="6"
                     type="text"
@@ -195,7 +204,7 @@ const UpdateProducts = () => {
                     language
                     </label>
                     <input
-                      className="w-full rounded-lg bg-[#C477B126] text-black shadow-sm shadow-black p-3 lg:pr-16 pr-3  text-sm"
+                      className="w-full rounded-lg bg-base-200 text-base-content border border-base-300 focus:border-[#00897B] focus:outline-none p-3 lg:pr-16 pr-3 text-sm"
                       placeholder="Type Language"
                       type="text"
                       id="language"

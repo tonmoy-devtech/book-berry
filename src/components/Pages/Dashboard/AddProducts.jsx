@@ -2,6 +2,7 @@
 import toast from "react-hot-toast";
 import { FaLocationArrow } from "react-icons/fa6";
 import Swal from 'sweetalert2';
+import { apiFetch } from '../../../api/client';
 
 const AddProducts = () => {
   const handleSubmit=async(e)=>{
@@ -11,11 +12,12 @@ const AddProducts = () => {
   const price=form.price.value;
   const author=form.author.value;
   const pages=form.pages.value;
+  const stock=form.stock.value;
   const subject=form.subject.value;
   const description=form.description.value;
   const language=form.language.value;
   const image_url=form.photo.value;
- const data={title,subject,description,image_url,price,author,pages,language};
+ const data={title,subject,description,image_url,price,author,pages,language,stock};
  console.log(data);
  Swal.fire({
   title: "Are you sure to add this item?",
@@ -24,18 +26,7 @@ const AddProducts = () => {
   denyButtonText: `Don't save`
 }).then((result)=>{
   if (result.isConfirmed) {
-      fetch("https://book-berry-server.onrender.com/books", {
-        method:"POST",
-        headers:{
-          "Content-type":"application/json",
-          authorization: `Bearer ${localStorage.getItem('access-token')}`
-
-        },
-        body:JSON.stringify(data)
-      })
-        .then((res) => {
-          return res.json();
-        })
+      apiFetch("/books", { method: "POST", body: data })
         .then((data) => {
           console.log(data);
           
@@ -45,7 +36,7 @@ const AddProducts = () => {
         })
         .catch((error) => {
           console.error('There was a problem with the fetch operation:', error);
-          Swal.fire("Changes are not saved", "", "info");
+          Swal.fire("Changes are not saved", error.message, "error");
         });
     }
 })
@@ -70,7 +61,7 @@ const AddProducts = () => {
                         title
                       </label>
                       <input
-                        className="w-full rounded-lg bg-[#C477B126] text-black shadow-sm shadow-black p-3 lg:pr-16 pr-3 text-sm" // Added pr-12 class for padding-right
+                        className="w-full rounded-lg bg-base-200 text-base-content border border-base-300 focus:border-[#00897B] focus:outline-none p-3 lg:pr-16 pr-3 text-sm" // Added pr-12 class for padding-right
                         placeholder="Type Food Name"
                         type="text"
                         id="title"
@@ -83,7 +74,7 @@ const AddProducts = () => {
                         Price
                       </label>
                       <input
-                        className="w-full rounded-lg bg-[#C477B126] text-black  shadow-sm shadow-black p-3 lg:pr-16 pr-3  text-sm"
+                        className="w-full rounded-lg bg-base-200 text-base-content border border-base-300 focus:border-[#00897B] focus:outline-none p-3 lg:pr-16 pr-3 text-sm"
                         placeholder="Type Price $"
                         type="number"
                         id="price"
@@ -99,7 +90,7 @@ const AddProducts = () => {
                       author
                       </label>
                       <input
-                        className="w-full rounded-lg bg-[#C477B126] text-black shadow-sm shadow-black p-3 lg:pr-16 pr-3 text-sm" // Added pr-12 class for padding-right
+                        className="w-full rounded-lg bg-base-200 text-base-content border border-base-300 focus:border-[#00897B] focus:outline-none p-3 lg:pr-16 pr-3 text-sm" // Added pr-12 class for padding-right
                         placeholder="Author Name"
                         type="text"
                         id="author"
@@ -112,10 +103,24 @@ const AddProducts = () => {
                       pages
                       </label>
                       <input
-                        className="w-full rounded-lg bg-[#C477B126] text-black  shadow-sm shadow-black p-3 lg:pr-16 pr-3  text-sm"
+                        className="w-full rounded-lg bg-base-200 text-base-content border border-base-300 focus:border-[#00897B] focus:outline-none p-3 lg:pr-16 pr-3 text-sm"
                         placeholder="Input Page Count"
                         type="number"
                         id="pages"
+                        required/>
+                    </div>
+                    <div>
+                      <h5 className="mb-2 text-[#00897B] text-base">Copies in stock *</h5>
+                      <label className="sr-only" htmlFor="stock">
+                      stock
+                      </label>
+                      <input
+                        className="w-full rounded-lg bg-base-200 text-base-content border border-base-300 focus:border-[#00897B] focus:outline-none p-3 lg:pr-16 pr-3 text-sm"
+                        placeholder="Input Stock Quantity"
+                        type="number"
+                        id="stock"
+                        min="0"
+                        step="1"
                         required/>
                     </div>
                   </div>
@@ -127,7 +132,7 @@ const AddProducts = () => {
                       Subjects
                     </label>
                     <input
-                      className="w-full rounded-lg bg-[#C477B126] text-black shadow-sm shadow-black p-3 lg:pr-16 pr-3  text-sm"
+                      className="w-full rounded-lg bg-base-200 text-base-content border border-base-300 focus:border-[#00897B] focus:outline-none p-3 lg:pr-16 pr-3 text-sm"
                       placeholder="Type Subjects Name "
                       type="text"
                       id="subject"
@@ -140,7 +145,7 @@ const AddProducts = () => {
                       Photo
                     </label>
                     <input
-                      className="w-full rounded-lg bg-[#C477B126] text-black shadow-sm shadow-black p-3 lg:pr-16 pr-3  text-sm"
+                      className="w-full rounded-lg bg-base-200 text-base-content border border-base-300 focus:border-[#00897B] focus:outline-none p-3 lg:pr-16 pr-3 text-sm"
                       placeholder="Input Photo URL"
                       type="text"
                       id="photo"
@@ -154,7 +159,7 @@ const AddProducts = () => {
                   </label>
                   <h5 className="mb-2 text-[#00897B] text-base">Description *</h5>
                   <textarea
-                    className="w-full rounded-lg bg-[#C477B126] text-black shadow-sm shadow-black p-4 lg:pr-16 pr-3  text-sm"
+                    className="w-full rounded-lg bg-base-200 text-base-content border border-base-300 focus:border-[#00897B] focus:outline-none p-4 lg:pr-16 pr-3 text-sm"
                     placeholder="Write Description..."
                     rows="6"
                     type="text"
@@ -168,7 +173,7 @@ const AddProducts = () => {
                     language
                     </label>
                     <input
-                      className="w-full rounded-lg bg-[#C477B126] text-black shadow-sm shadow-black p-3 lg:pr-16 pr-3  text-sm"
+                      className="w-full rounded-lg bg-base-200 text-base-content border border-base-300 focus:border-[#00897B] focus:outline-none p-3 lg:pr-16 pr-3 text-sm"
                       placeholder="Type Language"
                       type="text"
                       id="language"

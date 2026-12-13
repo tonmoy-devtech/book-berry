@@ -1,6 +1,7 @@
 import { createUserWithEmailAndPassword, getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile } from 'firebase/auth';
 import { createContext, useEffect, useState } from 'react';
 import app from '../../../firebase.config';
+import { clearAuthToken, hasFreshAuthToken, setAuthToken } from '../../api/auth';
 
 export const AuthContext=createContext();
 
@@ -31,9 +32,19 @@ const AuthProvider = ({children}) => {
         return signInWithPopup(auth,GithubAuthProvider);
     }
     useEffect(()=>{
-    const unsubscribe =onAuthStateChanged(auth,currentUser=>{
-        
+    const unsubscribe =onAuthStateChanged(auth,async currentUser=>{
         setUser(currentUser);
+        if (!currentUser) {
+            clearAuthToken();
+        } else if (!hasFreshAuthToken(currentUser.email)) {
+            // Every sign-in method (email, Google, GitHub) gets an API access token here.
+            try {
+                await setAuthToken(currentUser);
+            } catch (error) {
+                console.error('Could not get API access token:', error);
+                clearAuthToken();
+            }
+        }
         setLoading(false);
     })
     return ()=>unsubscribe();
@@ -41,6 +52,7 @@ const AuthProvider = ({children}) => {
 
     const logOut =()=>{
         setLoading(true)
+        clearAuthToken();
         return signOut(auth);
     }
 

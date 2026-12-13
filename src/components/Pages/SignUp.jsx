@@ -2,21 +2,25 @@
 import { useContext, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { setAuthTokenForSingUp } from '../../api/auth';
+import { friendlyAuthError } from '../../api/authErrors';
 import { AuthContext } from '../Context/AuthProvider';
+import AuthShell, { Field, inputClass } from '../Shared/AuthShell';
+import signUpImg from '../../assets/images/signUp.jpg';
 
 const SignUp = () => {
-    const {register,handleSubmit,formState: { errors }}=useForm();
+    const {register,handleSubmit,formState: { errors, isSubmitting }}=useForm();
     const {createUser,updateUser,setLoading} =useContext(AuthContext);
     const [signUpError,setSignUpError]=useState('')
     const navigate=useNavigate()
+    const location=useLocation()
     const from=location.state?.from?.pathname || '/';
 
     const handleSignup=data=>{
         
         setSignUpError('');
-        createUser(data.email, data.password)
+        return createUser(data.email, data.password)
         .then(result =>{
             setLoading(true)
             const user=result.user;
@@ -33,14 +37,17 @@ const SignUp = () => {
                 saveUser(data.name,data.email,data.photoURL);
             })
             .catch(err=>{
+                // The account exists now; save it without the rejected profile data.
                 console.log(err)
-                
+                toast.error(friendlyAuthError(err))
+                saveUser(data.name,data.email,undefined);
             });
            
         })
         .catch(error=>{
             console.log(error)
-            setSignUpError(error.message)
+            setLoading(false)
+            setSignUpError(friendlyAuthError(error))
         });   
 
     }
@@ -56,80 +63,61 @@ const SignUp = () => {
     
 
     return (
-        <div className='py-6 lg:py-10 mb-4 lg:mb-16 md:flex gap-20  items-center'>
-            <div>
-                <img src='https://i.ibb.co/9q8ShdJ/signUp.jpg' className='w-[300px] lg:w-[600px] mx-auto md:mx-0'>
-                </img>
-            </div>
-            <div className='w-96 p-10 bg-[#00897B] rounded mx-auto md:mx-0'>
-                <h2 className='text-2xl font-bold text-center mb-4 text-white'>Please Sign Up Here!</h2>
-                <form onSubmit={handleSubmit(handleSignup)}>
-                <div className="form-control w-full max-w-xs text-black">
-                        <label className="label">
-                            <span className="label-text text-xl font-semibold text-white">Name</span>
-                            
-                        </label>
-                        <input type="text" {...register("name",{
-                            required:'Name is required'
-                        })} placeholder='Your Name' className="input input-bordered w-full max-w-xs"/>
-                        {errors.name && <p role='alert' className='text-red-400'>{errors?.name?.message}</p>}
-                    </div>
-                    
-                    <div className="form-control w-full max-w-xs text-black">
-                        <label className="label">
-                            <span className="label-text text-xl font-semibold text-white">Email</span>
-                            
-                        </label>
-                        <input {...register("email",{
-                            required:"Email is required"
-                        })} placeholder='Your email' type="email"  className="input input-bordered w-full max-w-xs"/>
-                        {errors.email && <p role='alert' className='text-red-600'>{errors.email?.message}</p>}
-                        
-                    </div>
+        <AuthShell
+            image={signUpImg}
+            imageAlt="Person creating a secure account on a laptop"
+            panelTitle="Join the Book Berry community"
+            panelText="Create a free account to buy books, track your orders and manage your library."
+        >
+            <h1 className="text-3xl font-bold">Create an account</h1>
+            <p className="mt-1 opacity-70">It only takes a minute.</p>
 
-                    <div className="form-control w-full max-w-xs text-black">
-                        <label className="label">
-                            <span className="label-text text-xl font-semibold text-white">Password</span>
-                            
-                        </label>
-                        <input type="password" 
+            <form onSubmit={handleSubmit(handleSignup)} className="mt-8 space-y-4" noValidate>
+                <Field label="Full name" htmlFor="signup-name" error={errors.name?.message}>
+                    <input id="signup-name" type="text" autoComplete="name" placeholder="Your name"
+                        {...register("name",{
+                            required:'Name is required'
+                        })} className={inputClass}/>
+                </Field>
+
+                <Field label="Email" htmlFor="signup-email" error={errors.email?.message}>
+                    <input id="signup-email" type="email" autoComplete="email" placeholder="you@example.com"
+                        {...register("email",{
+                            required:"Email is required"
+                        })} className={inputClass}/>
+                </Field>
+
+                <Field label="Password" htmlFor="signup-password" error={errors.password?.message}>
+                    <input id="signup-password" type="password" autoComplete="new-password" placeholder="Create a password"
                         {...register("password",{
                             required:'Password is required',
                             minLength:{value:6,message: "Password must be 6 character long"},
                             pattern:{value: /(?=.*[A-Z])(?=.*[!@#$&*])(?=.*[0-9])/ , message:'Password must have uppercase number special character'}
-                        })} placeholder="Type Password"
-                        className="input input-bordered w-full max-w-xs" />
-                        {errors.password && <p role='alert' className='text-red-600'>{errors.password?.message}</p>}
-                        
-                    </div>
+                        })} className={inputClass}/>
+                    {!errors.password && <p className="mt-1 text-xs opacity-60">At least 6 characters, with an uppercase letter, a number and one of ! @ # $ &amp; *</p>}
+                </Field>
 
-                    <div className="form-control w-full max-w-xs text-black">
-                        <label className="label">
-                            <span className="label-text text-xl font-semibold text-white">Photo URL</span>
-                            
-                        </label>
-                        <input type="text" 
+                <Field label="Photo URL" htmlFor="signup-photo" error={errors.photoURL?.message}>
+                    <input id="signup-photo" type="url" inputMode="url" placeholder="https://example.com/me.jpg"
                         {...register("photoURL",{
                             required:'photoURL is required',
-                            
-                        })} placeholder="Input Photo URL"
-                        className="input input-bordered w-full max-w-xs" />
-                        {errors.photoURL && <p role='alert' className='text-red-600'>{errors.photoURL?.message}</p>}
-                        
-                    </div>
-                    
-                   
-                   <div className='py-4'>
-                   <input type="submit" className='btn w-full hover:bg-warning bg-[#00897B] text-white' value='Sign Up'/>
-                   </div>
-                </form>
-                <div>
-                    {signUpError && <p className='text-red-600'>{signUpError}</p>}
-                </div>
-                <p className='py-2 text-white'>Already have an account <Link to='/login' className=' underline text-blue-500'>Please Login</Link></p>
-                
-            </div>
-        </div>
+                            maxLength:{value:2048,message:'Photo URL is too long. Use a normal image link.'},
+                            pattern:{value:/^https?:\/\/\S+$/i,message:'Enter an image link that starts with http:// or https://'}
+                        })} className={inputClass}/>
+                </Field>
+
+                {signUpError && <div role="alert" className="alert alert-error py-2 text-sm">{signUpError}</div>}
+
+                <button type="submit" disabled={isSubmitting} className="btn w-full border-none bg-[#00897B] text-white hover:bg-[#00695C]">
+                    {isSubmitting && <span className="loading loading-spinner loading-sm" />}
+                    Create account
+                </button>
+            </form>
+
+            <p className="mt-8 text-center text-sm">
+                Already have an account? <Link to="/login" className="link font-semibold text-[#00897B]">Log in</Link>
+            </p>
+        </AuthShell>
     );
 };
 

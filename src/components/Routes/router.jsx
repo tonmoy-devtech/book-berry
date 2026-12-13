@@ -2,18 +2,17 @@ import { createBrowserRouter } from "react-router-dom";
 import ErrorPage from "../ErrorPage/ErrorPage";
 import BookDetails from "../HomePage/BooksItems/BookDetails";
 import Home from "../HomePage/Home";
-import DashboardLayout from "../Layout/DashboardLayout";
 import MainLayout from "../Layout/MainLayout";
 import About from "../Pages/About";
-import AddProducts from "../Pages/Dashboard/AddProducts";
-import AllProducts from "../Pages/Dashboard/AllProducts";
-import Dashboard from "../Pages/Dashboard/Dashboard";
-import UpdateProducts from "../Pages/Dashboard/UpdateProducts";
+import AllBooks from "../Pages/AllBooks";
 import Feedback from "../Pages/Feedback";
 import Login from "../Pages/Login";
 import Services from "../Pages/Services";
 import SignUp from "../Pages/SignUp";
+import { apiLoader, deferredApiLoader } from "../../api/client";
+import { AddProducts, AllProducts, Dashboard, DashboardLayout, LazyPage, UpdateProducts } from "./lazyPages";
 import PrivateRoute from "./PrivateRoute";
+
 
 export const router=createBrowserRouter([
     {
@@ -24,12 +23,12 @@ export const router=createBrowserRouter([
             {
                 path:'/',
                 element:<Home/>,
-                loader:()=>fetch('https://book-berry-server.onrender.com/books')
+                loader:deferredApiLoader('books','/books')
             },
             {
                 path:'/home',
                 element:<Home/>,
-                loader:()=>fetch('https://book-berry-server.onrender.com/books')
+                loader:deferredApiLoader('books','/books')
             },
             {
                 path:'/about',
@@ -40,9 +39,14 @@ export const router=createBrowserRouter([
                 element:<Services/>
             },
             {
+                path:'/books',
+                element:<AllBooks/>,
+                loader:deferredApiLoader('books','/books')
+            },
+            {
                 path:'/books/:id',
                 element:<BookDetails/>,
-                loader:({params})=>fetch(`https://book-berry-server.onrender.com/books/${params.id}`)
+                loader:(args)=>apiLoader(`/books/${encodeURIComponent(args.params.id)}`)(args)
             },
             {
                 path:'/feedback',
@@ -60,26 +64,26 @@ export const router=createBrowserRouter([
     },
     {
         path:'/dashboard',
-        element:<PrivateRoute><DashboardLayout/></PrivateRoute>,
+        element:<PrivateRoute><LazyPage><DashboardLayout/></LazyPage></PrivateRoute>,
         errorElement:<ErrorPage/>,
         children:[
             {
                 path:'/dashboard/user',
-                element:<PrivateRoute><Dashboard/></PrivateRoute>,
+                element:<PrivateRoute><LazyPage><Dashboard/></LazyPage></PrivateRoute>,
                 
             },
             {
                 path:'/dashboard/add-products',
-                element:<PrivateRoute><AddProducts/></PrivateRoute>
+                element:<PrivateRoute><LazyPage><AddProducts/></LazyPage></PrivateRoute>
             },
             {
                 path:'/dashboard/update/:id',
-                element:<PrivateRoute><UpdateProducts/></PrivateRoute>,
-                loader:({params})=>fetch(`https://book-berry-server.onrender.com/books/${params.id}`)
+                element:<PrivateRoute><LazyPage><UpdateProducts/></LazyPage></PrivateRoute>,
+                loader:(args)=>apiLoader(`/books/${encodeURIComponent(args.params.id)}`)(args)
             },
             {
                 path:'/dashboard/all-products',
-                element:<PrivateRoute><AllProducts/></PrivateRoute>
+                element:<PrivateRoute><LazyPage><AllProducts/></LazyPage></PrivateRoute>
             }
         ]
     }

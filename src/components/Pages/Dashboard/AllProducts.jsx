@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import { apiFetch } from "../../../api/client";
 import Product from "./Product";
 
 
@@ -7,11 +9,11 @@ const AllProducts = () => {
     const [loading, setLoading] = useState(false)
     useEffect(()=>{
         setLoading(true)
-        fetch("https://book-berry-server.onrender.com/books")
-        .then((res)=>res.json())
+        apiFetch("/books", { token: null })
         .then((data)=>setProducts(data))
         .catch((error)=>{
             console.log(error);
+            toast.error(error.message);
         })
         .finally(()=>{
             setLoading(false)
@@ -23,7 +25,7 @@ const AllProducts = () => {
             <div className="grid grid-cols-2 md:grid-cols-3 gap-16  md:gap-10">
 
                 {
-                   !loading ? Array.isArray(products) &&  products.map((product)=><Product product={product}  key={product.id} products={products} setProducts={setProducts}/>) : 'loading'
+                   !loading ? Array.isArray(products) &&  products.map((product)=><Product product={product}  key={product._id} setProducts={setProducts}/>) : 'loading'
                 }
             </div>
          

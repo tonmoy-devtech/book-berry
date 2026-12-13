@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import "./Banner.css";
 const Banner = () => {
   return (
@@ -15,9 +16,9 @@ const Banner = () => {
               Community of Readers and Discover Books That Delight.
             </p>
             <div className="flex justify-center">
-              <button className="rounded-md z-40 hover:bg-warning bg-[#00897B] text-white py-4 px-8 mt-8 my-btn">
+              <Link to="/books" className="inline-block rounded-md z-40 hover:bg-warning bg-[#00897B] text-white py-4 px-8 mt-8 my-btn">
                 Get an Estimate
-              </button>
+              </Link>
             </div>
           </div>
         </div>

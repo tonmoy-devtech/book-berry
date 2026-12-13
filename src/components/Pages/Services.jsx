@@ -1,5 +1,7 @@
 
 import './ourexpert.css';
+import rIcon from '../../assets/icons/r.png';
+import xIcon from '../../assets/icons/x.png';
 
 const usualBookWebsiteIssues = [
     {
@@ -87,7 +89,7 @@ const Services = () => {
 
           {/* 2 card */}
           <div className="grid sm:grid-cols-2 gap-5 md:gap-4">
-            <div className="bg-white border shadow rounded-lg">
+            <div className="bg-base-100 border border-base-300 shadow rounded-lg overflow-hidden">
               <h2 className="bg-[#00897B] text-center py-[7px] text-white  text-base rounded-t-lg">
                 Usual Experience
               </h2>
@@ -98,7 +100,7 @@ const Services = () => {
                     className="flex gap-x-3 items-center mb-6 leading-none  "
                   >
                     <img
-                      src='https://i.ibb.co/9qtbY4D/x.png'
+                      src={xIcon}
                       className="lg:h-[14px] lg:w-[14px] h-[9px] w-[9px] "
                     />
                     <p className="text-base">{usual.title}</p>
@@ -107,7 +109,7 @@ const Services = () => {
               </div>
             </div>
 
-            <div className="bg-white border shadow rounded-lg ">
+            <div className="bg-base-100 border border-base-300 shadow rounded-lg overflow-hidden ">
               <h2 className="bg-[#00897B] text-center py-[7px] text-white text-base rounded-t-lg">
                 Usual Experience
               </h2>
@@ -118,7 +120,7 @@ const Services = () => {
                     className="flex gap-x-3 items-center mb-6 leading-none "
                   >
                     <img
-                      src='https://i.ibb.co/6wT2x4W/r.png'
+                      src={rIcon}
                       className="lg:h-[14px] lg:w-[14px] h-[9px] w-[9px] "
                     />
                     <p className="text-base">{usual.title}</p>

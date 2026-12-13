@@ -4,72 +4,57 @@ import { Link } from "react-router-dom";
 import "swiper/css";
 import "swiper/css/autoplay";
 import "swiper/css/navigation";
-import "swiper/css/scrollbar";
-import "swiper/css/virtual";
 import { Autoplay, Navigation } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
+import BookCard from "../../Shared/BookCard";
 import "./ReviewSlider.css";
 import { SwiperNavButtons } from "./SwiperSliderButton";
 
 const breakpoints = {
-  0: {
-    slidesPerView: 1,
-  },
-  768: {
-    slidesPerView: 4,
-  },
-  1024: {
-    slidesPerView: 5,
-  },
+  0: { slidesPerView: 2, spaceBetween: 16 },
+  640: { slidesPerView: 3, spaceBetween: 20 },
+  1024: { slidesPerView: 4, spaceBetween: 24 },
+  1280: { slidesPerView: 5, spaceBetween: 24 },
 };
+
 const Books = ({ data }) => {
+  const books = Array.isArray(data) ? data : [];
+  // Swiper's loop mode needs more slides than are visible at once.
+  const canLoop = books.length > 5;
+
   return (
     <div className="pt-6 md:pt-10">
-        <h2 className="text-lg lg:text-3xl 2xl:text-[36px] font-semibold text-[#00897B] text-center  mt-8 md:mt-16">Our Library </h2>
-      <Swiper
-        // spaceBetween={5}
-        modules={[Autoplay, Navigation]}
-        breakpoints={breakpoints}
-        loop={true}
-        autoplay={{
-          delay: 3000,
-          pauseOnMouseEnter: false,
-          disableOnInteraction: false,
-          stopOnLastSlide: false,
-        }}
-        speed={3000}
-        allowTouchMove={false}
-      >
-        {Array.isArray(data) && data?.map(({ image_url, _id }) => (
-          <SwiperSlide
-            key={_id}
-            className={`text-center py-8 md:py-12 mb-2`}
-          >
-            <div className=" h-[240px] md:h-[264px] mx-auto !rounded-md">
-                  
-              
-                <div className="overflow-hidden">
-                <img src={image_url} alt="books" className="!w-full  !rounded-md transform duration-300 transition-transform hover:scale-125 !h-[240px] !md:h-[364px] object-contain" />
-                </div>
-               
-              
-              <div className="">
-              
-               
-                <div className="card-actions justify-center mt-4">
-                  <Link to={`/books/${_id}`}>
-                    <button className="btn hover:bg-warning bg-[#00897B] text-white">
-                      Details
-                    </button>{" "}
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </SwiperSlide>
-        ))}
+      <h2 className="text-lg lg:text-3xl 2xl:text-[36px] font-semibold text-[#00897B] text-center mt-8 md:mt-16">
+        Our Library
+      </h2>
+      <p className="text-center opacity-70 mt-2 mb-6 md:mb-10">Hand-picked reads from our shelves</p>
 
-        <SwiperNavButtons />
-      </Swiper>
+      {books.length === 0 ? (
+        <p className="text-center py-10 opacity-70">No books in the library yet.</p>
+      ) : (
+        <Swiper
+          modules={[Autoplay, Navigation]}
+          breakpoints={breakpoints}
+          loop={canLoop}
+          autoplay={{ delay: 3000, pauseOnMouseEnter: true, disableOnInteraction: false }}
+          speed={800}
+          className="!px-2"
+        >
+          {books.map((book) => (
+            <SwiperSlide key={book._id} className="!h-auto pb-2">
+              <BookCard book={book} />
+            </SwiperSlide>
+          ))}
+
+          <SwiperNavButtons />
+        </Swiper>
+      )}
+
+      <div className="flex justify-center mt-2">
+        <Link to="/books" className="btn btn-outline border-[#00897B] text-[#00897B] hover:bg-[#00897B] hover:border-[#00897B] hover:text-white">
+          View all books
+        </Link>
+      </div>
     </div>
   );
 };

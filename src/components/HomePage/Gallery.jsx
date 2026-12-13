@@ -73,7 +73,7 @@ const Gallery = () => {
           >
             {galImgs.map((imgUrl, idx) => (
               <SwiperSlide key={idx} className="m-2">
-                <img
+                <img loading="lazy" decoding="async"
                   // width={400}
                   // height={400}
 
@@ -125,7 +125,7 @@ const Gallery = () => {
           >
             {galImgs2.map((imgUrl, i) => (
               <SwiperSlide key={i} className="m-2 ">
-                <img
+                <img loading="lazy" decoding="async"
                   // width={400}
                   // height={400}
                   // className="w-auto h-52 mx-8 select-none"

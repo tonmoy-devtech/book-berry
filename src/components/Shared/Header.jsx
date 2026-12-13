@@ -3,6 +3,7 @@ import { useContext, useState } from "react";
 import { FaRegUser } from "react-icons/fa6";
 import { Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../Context/AuthProvider";
+import ThemeToggle from "./ThemeToggle";
 
 const Header = () => {
   const { user, logOut } = useContext(AuthContext);
@@ -42,14 +43,15 @@ const Header = () => {
           }
           <button
             onClick={mobileMenu}
-            className="text-white focus:outline-none"
+            className="text-base-content focus:outline-none"
+            aria-label="Open menu"
           >
             {/* Icon for mobile menu */}
             <svg
               className="w-6 h-6"
               fill="none"
               viewBox="0 0 24 24"
-              stroke="black"
+              stroke="currentColor"
             >
               <path
                 strokeLinecap="round"
@@ -71,6 +73,13 @@ const Header = () => {
               onClick={() => setIsOpen(false)}
             >
               Home
+            </Link>
+            <Link
+              to="/books"
+              className="text-center text-base md:text-lg font-semibold text-[#00897B] hover:text-warning"
+              onClick={() => setIsOpen(false)}
+            >
+              Books
             </Link>
             <Link
               to="/about"
@@ -142,6 +151,8 @@ const Header = () => {
           </div>
         </div>
 
+        <ThemeToggle />
+
         {/* Mobile menu */}
         <div
           className={`${
@@ -157,6 +168,13 @@ const Header = () => {
               onClick={() => setIsOpen(false)}
             >
               Home
+            </Link>
+            <Link
+              to="/books"
+              className="text-center text-base md:text-lg font-semibold text-[#00897B] hover:text-warning"
+              onClick={() => setIsOpen(false)}
+            >
+              Books
             </Link>
             <Link
               to="/about"

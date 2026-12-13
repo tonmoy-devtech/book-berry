@@ -2,6 +2,8 @@ import { useContext, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { FaLocationArrow } from "react-icons/fa6";
 import Swal from "sweetalert2";
+import { setAuthToken } from "../../../api/auth";
+import { apiFetch, getAccessToken } from "../../../api/client";
 import { AuthContext } from "../../Context/AuthProvider";
 
 const Dashboard = () => {
@@ -20,27 +22,18 @@ const Dashboard = () => {
   };
 
   useEffect(() => {
-    try {
-      const token = localStorage.getItem("access-token");
-
-      if (!token) {
-        return setError("No authorization token found");
-      }
-
-      const url = `https://book-berry-server.onrender.com/user/${user?.email}`;
-      fetch(url, {
-        method: "GET",
-        headers: {
-          authorization: `Bearer ${token}`,
-        },
-      })
-        .then((res) => res.json())
-        .then((data) => {
-          console.log(data);
-        });
-    } catch (error) {
-      console.log(error);
+    if (!user?.email) return;
+    if (!getAccessToken()) {
+      setError("No authorization token found");
+      return;
     }
+    const controller = new AbortController();
+    apiFetch(`/user/${encodeURIComponent(user.email)}`, { signal: controller.signal })
+      .then(() => setError(""))
+      .catch((error) => {
+        if (error.name !== "AbortError") setError(error.message);
+      });
+    return () => controller.abort();
   }, [user?.email]);
 
   const handleSubmit = () => {
@@ -65,25 +58,14 @@ const Dashboard = () => {
             // Profile updated successfully
             toast.success("Firebase profile updated successfully!");
 
-            // Now update the backend database
-            fetch(
-              `https://book-berry-server.onrender.com/user/${user?.email}`,
-              {
-                method: "PUT",
-                headers: {
-                  "Content-Type": "application/json",
-                  Authorization: `Bearer ${localStorage.getItem(
-                    "access-token"
-                  )}`,
-                },
-                body: JSON.stringify(data),
-              }
-            )
-              .then((res) => res.json())
-              .then((data) => {
-                console.log(data);
+            // Now update the backend database (also refreshes the API access token)
+            return setAuthToken(user, { name: data.name, photoURL: data.photoURL })
+              .then(() => {
                 Swal.fire("Saved!", "", "success");
-                setLoading(false);
+              })
+              .catch((error) => {
+                console.error("Error saving profile on the server:", error);
+                Swal.fire("Profile saved in Firebase, but the server update failed", error.message, "error");
               });
           })
           .catch((error) => {
@@ -136,7 +118,7 @@ const Dashboard = () => {
                     name
                   </label>
                   <input
-                    className="w-full rounded-lg bg-[#C477B126] shadow-sm shadow-black text-black p-3 lg:pr-16 pr-3 text-sm" // Added pr-12 class for padding-right
+                    className="w-full rounded-lg bg-base-200 text-base-content border border-base-300 focus:border-[#00897B] focus:outline-none p-3 lg:pr-16 pr-3 text-sm" // Added pr-12 class for padding-right
                     placeholder="Type Food Name"
                     type="text"
                     id="name"
@@ -154,7 +136,7 @@ const Dashboard = () => {
                     photoURL
                   </label>
                   <input
-                    className="w-full rounded-lg bg-[#C477B126] shadow-sm shadow-black text-black p-3 lg:pr-16 pr-3  text-sm"
+                    className="w-full rounded-lg bg-base-200 text-base-content border border-base-300 focus:border-[#00897B] focus:outline-none p-3 lg:pr-16 pr-3 text-sm"
                     placeholder="Input Photo URL"
                     type="text"
                     id="photoURL"

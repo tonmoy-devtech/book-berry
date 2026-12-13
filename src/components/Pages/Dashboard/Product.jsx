@@ -1,10 +1,13 @@
+/* eslint-disable react/prop-types */
 import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
 import Swal from 'sweetalert2';
+import { apiFetch } from '../../../api/client';
+import BookCover from '../../Shared/BookCover';
 
 
-const Product = ({product, setProducts,products} ) => {
-    const {image_url,title,_id}=product;
+const Product = ({product, setProducts} ) => {
+    const {image_url,title,author,_id}=product;
     
     const handleDelete = async (id) => {
       Swal.fire({
@@ -19,17 +22,7 @@ const Product = ({product, setProducts,products} ) => {
         },
       }).then((result) => {
         if (result.isConfirmed) {
-          fetch(`https://book-berry-server.onrender.com/books/${_id}`, {
-            method: "DELETE",
-            headers:{
-              "Content-type":"application/json",
-              authorization: `Bearer ${localStorage.getItem('access-token')}`
-    
-            },
-          })
-            .then((res) => {
-              return res.json();
-            })
+          apiFetch(`/books/${_id}`, { method: "DELETE" })
             .then((data) => {
               console.log(data);
               setProducts((prevProducts) => prevProducts.filter((product) => product._id !== id));
@@ -38,19 +31,20 @@ const Product = ({product, setProducts,products} ) => {
             })
             .catch((error) => {
               console.error('There was a problem with the fetch operation:', error);
-              Swal.fire('Failed to delete the book.', '', 'error');
+              Swal.fire('Failed to delete the book.', error.message, 'error');
             });
         }
       });
     };
     return (
         <div>
-            <div className=" h-[220px] !lg:h-[350px] w-48 lg:w-72 mt-2 lg:mt-0">
+            <div className="w-48 lg:w-72 mt-2 lg:mt-0">
               <div>
-              <img
+              <BookCover
                   src={image_url}
-                  alt="food"
-                  className="!w-2/3  !rounded-md h-[130px] !md:h-[350px]  mx-auto"
+                  title={title}
+                  author={author}
+                  className="w-28 md:w-40 mx-auto"
                 />
               </div>
               <div className="text-center">

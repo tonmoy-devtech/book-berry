@@ -3,6 +3,7 @@ import { FaFacebook, FaInstagram, FaLinkedin } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { Link } from "react-router-dom";
 import "./footer.css";
+import logo from "../../assets/images/logoF.png";
 const Footer = () => {
   return (
     <footer className="mt-10 md:mt-24">
@@ -10,7 +11,7 @@ const Footer = () => {
         {/* company logo */}
         <div className=" absolute lg:-top-20 -top-10 left-1/2 lg:-ml-[90px] -ml-[50px] lg:w-auto lg:h-auto w-[100px] h-[100px]  ">
           <img
-            src="https://i.ibb.co/7r0pXv7/logoF.png"
+            src={logo}
             height={140}
             width={140}
             className="rounded-full"
