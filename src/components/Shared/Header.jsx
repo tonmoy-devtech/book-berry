@@ -1,249 +1,192 @@
-
-import { useContext, useState } from "react";
-import { FaRegUser } from "react-icons/fa6";
-import { Link, useNavigate } from "react-router-dom";
+import { useContext, useEffect, useState } from "react";
+import {
+  FaArrowRightFromBracket,
+  FaBars,
+  FaBookOpen,
+  FaCircleInfo,
+  FaCommentDots,
+  FaGauge,
+  FaHandHoldingHeart,
+  FaHouse,
+  FaRegUser,
+  FaXmark,
+} from "react-icons/fa6";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "../Context/AuthProvider";
 import ThemeToggle from "./ThemeToggle";
+
+const NAV_LINKS = [
+  { to: "/home", label: "Home", icon: FaHouse, match: ["/", "/home"] },
+  { to: "/books", label: "Books", icon: FaBookOpen },
+  { to: "/about", label: "About", icon: FaCircleInfo },
+  { to: "/services", label: "Services", icon: FaHandHoldingHeart },
+  { to: "/feedback", label: "Feedback", icon: FaCommentDots },
+];
+
+const isActive = (pathname, { to, match }) =>
+  (match || [to]).some((p) => (p === "/" ? pathname === "/" : pathname === p || pathname.startsWith(`${p}/`)));
+
+const Avatar = ({ user, size = "w-9 h-9" }) =>
+  user?.photoURL ? (
+    <img src={user.photoURL} alt="Your profile" className={`${size} rounded-full object-cover ring-2 ring-[#00897B]/40`} />
+  ) : (
+    <span className={`${size} grid place-items-center rounded-full bg-base-200 text-base-content/70`}>
+      <FaRegUser />
+    </span>
+  );
 
 const Header = () => {
   const { user, logOut } = useContext(AuthContext);
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  // Close the mobile menu after navigating, and on Escape.
+  useEffect(() => setIsOpen(false), [pathname]);
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e) => e.key === "Escape" && setIsOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen]);
 
   const handleLogout = () => {
+    setIsOpen(false);
     logOut()
-      .then(() =>  navigate('/login'))
+      .then(() => navigate("/login"))
       .catch((error) => console.error(error));
   };
 
-  const mobileMenu = () => {
-    setIsOpen(!isOpen);
-  };
-
-  
+  const desktopLink = (active) =>
+    `text-base lg:text-lg font-semibold transition-colors hover:text-warning ${
+      active ? "text-[#00897B] underline decoration-2 underline-offset-8" : "text-[#00897B]/85"
+    }`;
 
   return (
-    <div>
-      <div className="navbar bg-base-100 py-6 relative">
+    <header className="relative z-40">
+      <div className="navbar bg-base-100 py-4 md:py-6">
         <div className="flex-1">
-          <h2 className="text-4xl cursor-pointer font-bold  hover:text-warning italic text-[#00897B] font-mono">
-            <Link to="/">BookBerry</Link>
-          </h2>
+          <Link to="/" className="text-3xl md:text-4xl font-bold italic font-mono text-[#00897B] hover:text-warning">
+            BookBerry
+          </Link>
         </div>
-        <div className="md:hidden">
-          {
-            user?.photoURL?
-            <div className="w-10 rounded-full mr-8">
-            <img
-              className="rounded-full cursor-pointer"
-              alt="User Avatar"
-              src={user.photoURL}
-            />
-          </div>:<FaRegUser/>
-          }
-          <button
-            onClick={mobileMenu}
-            className="text-base-content focus:outline-none"
-            aria-label="Open menu"
-          >
-            {/* Icon for mobile menu */}
-            <svg
-              className="w-6 h-6"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M4 6h16M4 12h16m-7 6h7"
-              ></path>
-            </svg>
-          </button>
-        </div>
-        {/* Desktop menu */}
-        <div
-          className={`md:flex flex-grow justify-end items-center space-x-4 hidden`}
-        >
-          <div className="flex md:flex-row space-x-0 md:space-x-4">
-            <Link
-              to="/home"
-              className="text-center text-base md:text-lg font-semibold text-[#00897B] hover:text-warning"
-              onClick={() => setIsOpen(false)}
-            >
-              Home
-            </Link>
-            <Link
-              to="/books"
-              className="text-center text-base md:text-lg font-semibold text-[#00897B] hover:text-warning"
-              onClick={() => setIsOpen(false)}
-            >
-              Books
-            </Link>
-            <Link
-              to="/about"
-              className="text-center text-base md:text-lg font-semibold text-[#00897B] hover:text-warning"
-              onClick={() => setIsOpen(false)}
-            >
-              About
-            </Link>
-            <Link
-              to="/services"
-              className="text-center text-base md:text-lg font-semibold text-[#00897B] hover:text-warning"
-              onClick={() => setIsOpen(false)}
-            >
-              Services
-            </Link>
-            <Link
-              to="/feedback"
-              className="text-center text-base md:text-lg font-semibold text-[#00897B] hover:text-warning"
-              onClick={() => setIsOpen(false)}
-            >
-              Feedback
-            </Link>
 
-            {user?.uid ? (
-              <>
-                <Link
-                  to="/dashboard"
-                  className="text-center text-base md:text-lg font-semibold text-[#00897B] hover:text-warning"
-                  onClick={() => setIsOpen(false)}
-                >
-                  Dashboard
-                </Link>
-                <button
-                  onClick={handleLogout}
-                  className="hover:bg-warning py-1 px-4 rounded-xl font-semibold bg-[#00897B] text-white"
-                >
-                  Log Out
-                </button>
-                {
-                  user?.photoURL?
-                  <div className="w-10 rounded-full ml-8 hidden md:block">
-                  <img
-                    className="rounded-full cursor-pointer"
-                    alt="User Avatar"
-                    src={user?.photoURL}
-                  />
-                  
-                </div>:<FaRegUser/>
-                }
-              </>
-            ) : (
-              <>
-                <Link
-                  to="/login"
-                  className="text-center text-base md:text-lg font-semibold text-[#00897B] hover:text-warning"
-                  onClick={() => setIsOpen(false)}
-                >
-                  Login
-                </Link>
-                <Link
-                  to="/signUp"
-                  className="text-center text-base md:text-lg font-semibold text-[#00897B] hover:text-warning"
-                  onClick={() => setIsOpen(false)}
-                >
-                  SignUp
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
+        {/* Desktop menu */}
+        <nav className="hidden md:flex items-center gap-4 lg:gap-6" aria-label="Main">
+          {NAV_LINKS.map((link) => (
+            <Link key={link.to} to={link.to} className={desktopLink(isActive(pathname, link))}>
+              {link.label}
+            </Link>
+          ))}
+          {user?.uid ? (
+            <>
+              <Link to="/dashboard" className={desktopLink(pathname.startsWith("/dashboard"))}>
+                Dashboard
+              </Link>
+              <button
+                onClick={handleLogout}
+                className="rounded-xl bg-[#00897B] px-4 py-1.5 font-semibold text-white hover:bg-warning"
+              >
+                Log Out
+              </button>
+              <Avatar user={user} size="w-10 h-10" />
+            </>
+          ) : (
+            <>
+              <Link to="/login" className={desktopLink(pathname === "/login")}>
+                Login
+              </Link>
+              <Link to="/signUp" className={desktopLink(pathname === "/signUp")}>
+                SignUp
+              </Link>
+            </>
+          )}
+        </nav>
 
         <ThemeToggle />
 
-        {/* Mobile menu */}
-        <div
-          className={`${
-            isOpen
-              ? "absolute block top-24 z-50 w-full bg-black text-white"
-              : "hidden"
-          }  md:hidden`}
+        {/* Mobile menu button */}
+        <button
+          type="button"
+          onClick={() => setIsOpen((open) => !open)}
+          className="btn btn-ghost btn-circle text-xl md:hidden"
+          aria-label={isOpen ? "Close menu" : "Open menu"}
+          aria-expanded={isOpen}
+          aria-controls="mobile-menu"
         >
-          <div className="flex flex-col md:flex-row space-x-0 md:space-x-4">
-            <Link
-              to="/home"
-              className="text-center text-base md:text-lg font-semibold text-[#00897B] hover:text-warning"
-              onClick={() => setIsOpen(false)}
-            >
-              Home
-            </Link>
-            <Link
-              to="/books"
-              className="text-center text-base md:text-lg font-semibold text-[#00897B] hover:text-warning"
-              onClick={() => setIsOpen(false)}
-            >
-              Books
-            </Link>
-            <Link
-              to="/about"
-              className="text-center text-base md:text-lg font-semibold text-[#00897B] hover:text-warning"
-              onClick={() => setIsOpen(false)}
-            >
-              About
-            </Link>
-            <Link
-              to="/services"
-              className="text-center text-base md:text-lg font-semibold text-[#00897B] hover:text-warning"
-              onClick={() => setIsOpen(false)}
-            >
-              Services
-            </Link>
-            <Link
-              to="/feedback"
-              className="text-center text-base md:text-lg font-semibold text-[#00897B] hover:text-warning"
-              onClick={() => setIsOpen(false)}
-            >
-              Feedback
-            </Link>
-
-            {user?.uid ? (
-              <>
-                <Link
-                  to="/dashboard"
-                  className="text-center text-base md:text-lg font-semibold text-[#00897B] hover:text-warning"
-                  onClick={() => setIsOpen(false)}
-                >
-                  Dashboard
-                </Link>
-                <button
-                  onClick={handleLogout}
-                  className="hover:bg-warning py-2 px-4 rounded-xl font-semibold bg-[#880769] text-white"
-                >
-                  Log Out
-                </button>
-                <div className="w-10 rounded-full ml-8 hidden md:block">
-                  {/* <img
-                    className="rounded-full cursor-pointer"
-                    alt="User Avatar"
-                    src="https://img.daisyui.com/images/stock/photo-1534528741775-53994a69daeb.jpg"
-                  /> */}
-                  <FaRegUser className="text-xl md:text-2xl mt-1" />
-                </div>
-              </>
-            ) : (
-              <>
-                <Link
-                  to="/login"
-                  className="text-center text-base md:text-lg font-semibold text-[#00897B] hover:text-warning"
-                  onClick={() => setIsOpen(false)}
-                >
-                  Login
-                </Link>
-                <Link
-                  to="/signUp"
-                  className="text-center text-base md:text-lg font-semibold text-[#00897B] hover:text-warning"
-                  onClick={() => setIsOpen(false)}
-                >
-                  Sign Up
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
+          {isOpen ? <FaXmark /> : <FaBars />}
+        </button>
       </div>
-    </div>
+
+      {/* Mobile menu: backdrop + card */}
+      {isOpen && (
+        <button
+          type="button"
+          aria-label="Close menu"
+          className="fixed inset-0 z-40 cursor-default bg-black/30 backdrop-blur-[1px] md:hidden"
+          onClick={() => setIsOpen(false)}
+        />
+      )}
+      <nav
+        id="mobile-menu"
+        aria-label="Mobile"
+        className={`absolute inset-x-0 top-full z-50 origin-top rounded-2xl border border-base-300 bg-base-100 p-2 shadow-2xl transition duration-200 motion-reduce:transition-none md:hidden ${
+          isOpen ? "visible translate-y-0 scale-100 opacity-100" : "invisible -translate-y-2 scale-95 opacity-0"
+        }`}
+      >
+        <ul className="flex flex-col gap-1">
+          {NAV_LINKS.map((link) => {
+            const active = isActive(pathname, link);
+            const Icon = link.icon;
+            return (
+              <li key={link.to}>
+                <Link
+                  to={link.to}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex items-center gap-3 rounded-xl px-4 py-3 font-medium transition-colors ${
+                    active ? "bg-[#00897B]/10 text-[#00897B]" : "hover:bg-base-200"
+                  }`}
+                >
+                  <Icon className={`text-lg ${active ? "text-[#00897B]" : "opacity-60"}`} />
+                  {link.label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="mt-2 border-t border-base-300 p-2 pt-3">
+          {user?.uid ? (
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center gap-3 px-2 pb-1">
+                <Avatar user={user} />
+                <div className="min-w-0">
+                  <p className="truncate font-semibold">{user.displayName || "Reader"}</p>
+                  <p className="truncate text-xs opacity-60">{user.email}</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <Link to="/dashboard" className="btn btn-sm h-10 btn-outline border-base-300">
+                  <FaGauge /> Dashboard
+                </Link>
+                <button onClick={handleLogout} className="btn btn-sm h-10 border-none bg-[#00897B] text-white hover:bg-[#00695C]">
+                  <FaArrowRightFromBracket /> Log out
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2">
+              <Link to="/login" className="btn btn-sm h-10 btn-outline border-base-300">
+                Log in
+              </Link>
+              <Link to="/signUp" className="btn btn-sm h-10 border-none bg-[#00897B] text-white hover:bg-[#00695C]">
+                Sign up
+              </Link>
+            </div>
+          )}
+        </div>
+      </nav>
+    </header>
   );
 };
 
