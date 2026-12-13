@@ -5,7 +5,7 @@
       "subject": "Fiction",
       "author": "Clive Cussler",
       "pages": 547,
-      "price": 140,
+      "price": 12,
       "language": "English",
       "description": "A violent rise of fundamentalism in Mexico and Egypt has the United States captive inside its own borders, but when the Egyptian Secretary General of the United Nations survives a murderous plane crash in Greenland, Dirk Pitt is pulled into the storm.",
       "image_url": "/covers/treasure.jpg",
@@ -18,7 +18,7 @@
       "subject": "Thrillers",
       "author": "Stephen",
       "pages": 714,
-      "price": 170,
+      "price": 18,
       "language": "English",
       "description": "Roland Deschain and his ka-tet are bearing southeast through the forests of Mid-World, the almost timeless landscape that seems to stretch from the wreckage of civility that defined Roland's youth to the crimson chaos that seems the future's only promise.",
       "image_url": "/covers/wolves-of-the-calla.jpg",
@@ -31,7 +31,7 @@
       "subject": "Kids",
       "author": "Peter J. Dyck",
       "pages": 96,
-      "price": 80,
+      "price": 8,
       "language": "English",
       "description": "Safe and happy in the forest, the animals and birds try to find a way to stop the farmer from cutting down trees and destroying their home.",
       "image_url": "/covers/the-great-shalom.jpg",
@@ -44,7 +44,7 @@
       "subject": "Thrillers",
       "author": "Peter J. Dyck",
       "pages": 430,
-      "price": 205,
+      "price": 16,
       "language": "English",
       "description": "Susannah, now pregnant, has yet another taking control of her. The demon-mother, Mia, uses Susannah and Black Thirteen to transport to New York City of 1999. Jake, Oy, and Pere Callahan must rescue Susannah.",
       "image_url": "/covers/the-dark-tower-vi.jpg",
@@ -57,7 +57,7 @@
       "subject": "Education",
       "author": "James Clear",
       "pages": 320,
-      "price": 180,
+      "price": 15,
       "language": "English",
       "description": "No matter your goals, Atomic Habits offers a proven framework for improving every day. James Clear, one of the world's leading experts on habit formation, reveals practical strategies that will teach you exactly how to form good habits, break bad ones, and master the tiny behaviors that lead to remarkable results.",
       "image_url": "/covers/atomic-habits.jpg",
@@ -70,7 +70,7 @@
       "subject": "Economics",
       "author": "Morgan Housel",
       "pages": 256,
-      "price": 110,
+      "price": 14,
       "language": "English",
       "description": "Timeless lessons on wealth, greed, and happiness doing well with money isn’t necessarily about what you know. It’s about how you behave. And behavior is hard to teach, even to really smart people. How to manage money, invest it, and make business decisions are typically considered to involve a lot of mathematical calculations.",
       "image_url": "/covers/the-psychology-of-money.jpg",
@@ -83,7 +83,7 @@
       "subject": "Thrillers",
       "author": "Dan Brown",
       "pages": 438,
-      "price": 160,
+      "price": 11,
       "language": "English",
       "description": "Deception Point is a 2001 mystery-thriller novel by American author Dan Brown. It is Brown's third novel. It was published by Simon & Schuster.",
       "image_url": "/covers/deception-point.jpg",
@@ -96,7 +96,7 @@
       "subject": "Fiction",
       "author": "V.C. Andrews",
       "pages": 802,
-      "price": 260,
+      "price": 17,
       "language": "English",
       "description": "The four children had such perfect lives until their father died. Their beautiful mother was left with no money and they had to move out of their lovely house in the dead of night. Two novels in one volume.",
       "image_url": "/covers/flowers-in-the-attic.jpg",
@@ -109,7 +109,7 @@
       "subject": "Horror",
       "author": "Bram Stoker",
       "pages": 384,
-      "price": 120,
+      "price": 9,
       "language": "English",
       "description": "Dracula is one of the most famous public-domain horror novels in existence, responsible not just for introducing the eponymous Count Dracula, but for introducing many of the common tropes we see in modern horror fiction.",
       "image_url": "/covers/dracula.jpg",
@@ -122,12 +122,77 @@
       "subject": "Classics",
       "author": "F. Scott Fitzgerald",
       "pages": 185,
-      "price": 70,
+      "price": 10,
       "language": "English",
       "description": "The Great Gatsby is a novel that needs no introduction for a certain generation of American readers. Long taught as required reading in American schools, it follows the mysterious millionaire Jay Gatsby and his pursuit of Daisy Buchanan on Long Island in the Jazz Age.",
       "image_url": "/covers/the-great-gatsby.jpg",
       "stock": {
         "quantity": 9
+      }
+    },
+    {
+      "title": "The Hunger Games",
+      "subject": "Science Fiction",
+      "author": "Suzanne Collins",
+      "pages": 397,
+      "price": 12,
+      "language": "English",
+      "description": "The Hunger Games is a 2008 dystopian novel by the American writer Suzanne Collins. It is written in the perspective of 16-year-old Katniss Everdeen, who lives in the future, post-apocalyptic nation of Panem in North America. The Capitol, a highly advanced metropolis, exercises political control over the rest of the nation.",
+      "image_url": "/covers/the-hunger-games.jpg",
+      "stock": {
+        "quantity": 20
+      }
+    },
+    {
+      "title": "Legacy of the Darksword",
+      "subject": "Fantasy",
+      "author": "Margaret Weis and Tracy Hickman",
+      "pages": 353,
+      "price": 13,
+      "language": "English",
+      "description": "Twenty years ago, the magical land of Thimhallan was destroyed with the forging of the Darksword, leaving a small group of survivors exiled on Earth. Only Joram, who created the Darksword, remained behind in the shattered land. But another catastrophe beckons, as an alien race plans to annihilate the remaining colonists.",
+      "image_url": "/covers/legacy-of-the-darksword.jpg",
+      "stock": {
+        "quantity": 2
+      }
+    },
+    {
+      "title": "The Windup Girl",
+      "subject": "Science Fiction",
+      "author": "Paolo Bacigalupi",
+      "pages": 409,
+      "price": 16,
+      "language": "English",
+      "description": "What happens when bio-terrorism becomes a tool for corporate profits? And what happens when said bio-terrorism forces humanity to the cusp of post-human evolution? In The Windup Girl, award-winning author Paolo Bacigalupi returns to the world of \"The Calorie Man\" (Theodore Sturgeon Memorial Award winner, Hugo Award nominee, 2006) and \"Yellow Card Man\" (Hugo Award nominee, 2007) in order to address these questions.",
+      "image_url": "/covers/the-windup-girl.jpg",
+      "stock": {
+        "quantity": 7
+      }
+    },
+    {
+      "title": "Great Ghost Stories",
+      "subject": "Horror",
+      "author": "Betty Ann Schwartz",
+      "pages": 177,
+      "price": 8,
+      "language": "English",
+      "description": "A collection of classic ghost stories: The Tell-Tale Heart by Edgar Allan Poe, A Ghost Story by Mark Twain, The Secret of the Growing Gold by Bram Stoker, The Open Window by Saki, Captain Murderer and the Devil's Bargain by Charles Dickens, The Boy Who Drew Cats by Lafcadio Hearn, The Red Room by H. G. Wells and Yesterday's Witch by Gahan Wilson.",
+      "image_url": "/covers/great-ghost-stories.jpg",
+      "stock": {
+        "quantity": 11
+      }
+    },
+    {
+      "title": "American Fantastic Tales",
+      "subject": "Horror",
+      "author": "Peter Straub",
+      "pages": 713,
+      "price": 35,
+      "language": "English",
+      "description": "Terror and the uncanny from the 1940s to now. An anthology edited by Peter Straub for the Library of America, collecting American tales of horror and the supernatural from the 1940s to the present day.",
+      "image_url": "/covers/american-fantastic-tales.jpg",
+      "stock": {
+        "quantity": 6
       }
     }
   ]

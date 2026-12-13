@@ -37,4 +37,24 @@ const BookCard = ({ book }) => {
   );
 };
 
+// Same footprint as <BookCard/>, shown while books load so the page doesn't jump when they arrive
+// (which also lets Back restore the right scroll position).
+const Bar = ({ h, w }) => (
+  <span className={`flex ${h} w-full items-center justify-center`}>
+    <span className={`h-3.5 ${w} rounded bg-base-300`} />
+  </span>
+);
+
+export const BookCardSkeleton = () => (
+  <div className="flex h-full animate-pulse flex-col items-center motion-reduce:animate-none" aria-hidden="true">
+    <span className="block aspect-[2/3] w-full max-w-[180px] rounded-md bg-base-300" />
+    <span className="mt-3 block w-full"><Bar h="h-6" w="w-3/4 max-w-[150px]" /></span>
+    <Bar h="h-5" w="w-1/2 max-w-[100px]" />
+    <span className="mt-1 block w-full"><Bar h="h-5" w="w-10" /></span>
+    <span className="mt-auto block pt-3">
+      <span className="block h-8 w-[68px] rounded-lg bg-base-300" />
+    </span>
+  </div>
+);
+
 export default BookCard;

@@ -8,7 +8,7 @@ import Banner from "./Banner";
 import Books from "./BooksItems/Books";
 import Gallery from "./Gallery";
 
-// Shown in the library slot while the API responds (the rest of the page is already visible).
+// Shown in the library slot if the API request fails.
 const BooksPlaceholder = ({ children }) => (
     <div className="pt-6 md:pt-10 text-center">
         <h2 className="text-lg lg:text-3xl 2xl:text-[36px] font-semibold text-[#00897B] mt-8 md:mt-16">Our Library </h2>
@@ -29,7 +29,7 @@ const Home = () => {
             <Banner/>
            </section>
            <section>
-            <Suspense fallback={<BooksPlaceholder><progress className="progress w-56"></progress></BooksPlaceholder>}>
+            <Suspense fallback={<Books loading/>}>
                 <Await resolve={books} errorElement={<BooksError/>}>
                     {(data) => <Books data={data}/>}
                 </Await>

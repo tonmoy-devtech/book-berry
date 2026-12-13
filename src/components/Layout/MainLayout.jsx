@@ -1,10 +1,8 @@
-import { Outlet } from "react-router-dom";
+import { Outlet, ScrollRestoration } from "react-router-dom";
 import Footer from "../Shared/Footer";
 import Header from "../Shared/Header";
 
 const MainLayout = () => {
-
-
     return (
         <div>
             <div className="px-[5%]">
@@ -12,6 +10,8 @@ const MainLayout = () => {
                 <Outlet/>
             </div>
             <Footer/>
+            {/* New pages open at the top; Back/Forward restore where you were. */}
+            <ScrollRestoration/>
         </div>
     );
 };
