@@ -1,7 +1,4 @@
-// One-off migration: the sample books' covers used to be hot-linked from i.ibb.co, which is
-// slow and often unreachable. They are now served by the frontend from /covers/*.jpg.
-// This repoints any book still using one of those old URLs. Safe to run more than once.
-//   npm run migrate:covers
+
 const { loadConfig } = require("../src/config");
 const { connectToDatabase, getCollections, closeDatabase } = require("../src/db");
 

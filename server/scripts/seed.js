@@ -1,6 +1,4 @@
-// Loads the sample books in data/books.json into the books collection.
-// Only inserts books whose title is not already there, so it is safe to run again after new
-// books are added to the file. Existing books are never modified or deleted.
+
 const path = require("path");
 const { loadConfig } = require("../src/config");
 const { connectToDatabase, getCollections, closeDatabase } = require("../src/db");

@@ -1,8 +1,4 @@
-// One-off migration: gives every book that has no stock yet a stock quantity.
-// Books that match a title in data/books.json get that quantity; others get the default.
-// Books that already have stock are never touched, so it is safe to run more than once.
-//   npm run migrate:stock            (default quantity 10)
-//   npm run migrate:stock -- 20      (default quantity 20)
+
 const path = require("path");
 const { loadConfig } = require("../src/config");
 const { connectToDatabase, getCollections, closeDatabase } = require("../src/db");
