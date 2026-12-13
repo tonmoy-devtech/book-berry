@@ -19,7 +19,6 @@ const UpdateProducts = () => {
     const [description,setDescription]=useState(book.description);
     const [image_url,setImageUrl]=useState(book.image_url);
 
-    console.log(book);
 
   const handleSubmit=async(e)=>{
   e.preventDefault();
@@ -43,8 +42,7 @@ const UpdateProducts = () => {
   }).then((result)=>{
     if (result.isConfirmed) {
         apiFetch(`/books/${book._id}`, { method: "PATCH", body: data })
-          .then((data) => {
-            console.log(data);
+          .then(() => {
             
             Swal.fire("Saved!", "", "success");
             toast.success('Info has been Updated!!')

@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import { Suspense, useMemo, useState } from "react";
 import { Await, useAsyncError, useLoaderData } from "react-router-dom";
 import BookCard from "../Shared/BookCard";

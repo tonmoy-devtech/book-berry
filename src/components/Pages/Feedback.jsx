@@ -41,7 +41,8 @@ const Feedback = () => {
     return (
         <section className="mx-auto mb-5 grid max-w-6xl items-center gap-8 py-6 md:mb-12 md:grid-cols-2 lg:gap-14 lg:py-10" >
            <div className="flex justify-center">
-                <div className='w-full max-w-md rounded-3xl bg-gradient-to-br from-[#E0F2F1] via-[#F3FAF9] to-[#FCE4EC] p-6 shadow-lg'>
+                {/* Dimmed in dark mode so the light panel doesn't glare against the dark page */}
+                <div className='w-full max-w-md rounded-3xl bg-gradient-to-br from-[#E0F2F1] via-[#F3FAF9] to-[#FCE4EC] p-6 shadow-lg transition-[filter] duration-300 dark:brightness-[0.62] dark:saturate-[0.85] dark:shadow-black/40'>
                   <img src={feedbackImg} alt="Feedback" loading="lazy" decoding="async" className='w-full mix-blend-multiply' />
                 </div>
             </div>

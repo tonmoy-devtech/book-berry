@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import { Suspense } from "react";
 import { Await, useAsyncError, useLoaderData } from "react-router-dom";
 import About from "../Pages/About";

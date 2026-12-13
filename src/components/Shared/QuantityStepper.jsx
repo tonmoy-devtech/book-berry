@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import { FaMinus, FaPlus } from "react-icons/fa6";
 
 // − [ n ] +  bounded to [min, max].

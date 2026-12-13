@@ -1,3 +1,5 @@
+import daisyui from 'daisyui';
+
 /** @type {import('tailwindcss').Config} */
 export default {
   // `dark:` utilities follow the navbar theme toggle (daisyUI's data-theme), not just the OS setting.
@@ -9,6 +11,6 @@ export default {
   theme: {
     extend: {},
   },
-  plugins: [require('daisyui')],
+  plugins: [daisyui],
 }
 

@@ -18,7 +18,6 @@ const AddProducts = () => {
   const language=form.language.value;
   const image_url=form.photo.value;
  const data={title,subject,description,image_url,price,author,pages,language,stock};
- console.log(data);
  Swal.fire({
   title: "Are you sure to add this item?",
   showDenyButton: true,
@@ -27,8 +26,7 @@ const AddProducts = () => {
 }).then((result)=>{
   if (result.isConfirmed) {
       apiFetch("/books", { method: "POST", body: data })
-        .then((data) => {
-          console.log(data);
+        .then(() => {
           
           Swal.fire("Saved!", "", "success");
           form.reset();

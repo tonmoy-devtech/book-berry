@@ -25,11 +25,8 @@ const Login = () => {
     const handleLogin=data=>{ 
             setLoginError('');
         return signIn(data.email, data.password)
-        .then(result=>{
-            console.log(result);
+        .then(()=>{
             // The API access token is issued by AuthProvider once Firebase reports the sign-in.
-            const user=result.user;
-            console.log(user);
 
             toast.success('Login Successfully!!')
             navigate(from,{replace:true});
@@ -39,7 +36,7 @@ const Login = () => {
            
         })
         .catch(error=>{
-            console.log(error)
+            console.error(error)
             setLoading(false)
             setLoginError(friendlyAuthError(error))
         });
@@ -50,9 +47,7 @@ const Login = () => {
         const googleProvider=new GoogleAuthProvider();
         const handleSignInWithGoogle=()=>{
             logInWithGoogle(googleProvider)
-            .then((result)=>{
-                const user=result.user;
-                console.log(user);
+            .then(()=>{
             toast.success('Google Login Successfully!!')
             navigate(from,{replace:true});
                 
@@ -67,14 +62,12 @@ const Login = () => {
         const githubProvider=new GithubAuthProvider();
         const handleGitHub=()=>{
             signInWithGithub (githubProvider)
-            .then(result=>{
-                const user=result.user;
+            .then(()=>{
             toast.success('GitHub Login Successfully!!')
             navigate(from,{replace:true});
-                console.log(user);
             })
             .catch(error=>{
-                console.log(error);
+                console.error(error);
                 setLoading(false);
                 if (!isSilentAuthError(error)) toast.error(friendlyAuthError(error))
             })   
@@ -84,7 +77,6 @@ const Login = () => {
        
         const handleResetPassword = () => {
             const email = getValues("email");
-            console.log('Email value:', email);
     
             if (!email) {
                 toast.error('Enter your email above first, then click "Forgot password?"');
@@ -100,7 +92,7 @@ const Login = () => {
                     toast.success('Password reset email sent. Please check your inbox.')
                 })
                 .catch(error => {
-                    console.log(error);
+                    console.error(error);
                     toast.error(friendlyAuthError(error))
                 })
         }
@@ -129,7 +121,7 @@ const Login = () => {
                 >
                     <input id="login-password" type="password" autoComplete="current-password" placeholder="Your password"
                         {...register("password",{required:"Password is required",
-                        minLength:{value:2,message:'Password must be 6 character or longer'}
+                        minLength:{value:6,message:'Password must be at least 6 characters'}
                         })} className={inputClass}/>
                 </Field>
 

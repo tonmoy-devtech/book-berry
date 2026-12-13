@@ -1,6 +1,6 @@
 
 
-const FAQ = () => {
+const Faq = () => {
     return (
         <div>
             <h2>This is FAQ </h2>
@@ -8,4 +8,4 @@ const FAQ = () => {
     );
 };
 
-export default FAQ;
+export default Faq;

@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 
 const STYLES = {
   in_stock: { dot: "bg-emerald-500", text: "text-emerald-600 dark:text-emerald-400" },

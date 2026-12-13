@@ -12,7 +12,7 @@ const AllProducts = () => {
         apiFetch("/books", { token: null })
         .then((data)=>setProducts(data))
         .catch((error)=>{
-            console.log(error);
+            console.error(error);
             toast.error(error.message);
         })
         .finally(()=>{

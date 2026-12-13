@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
 import Swal from 'sweetalert2';
@@ -23,8 +22,7 @@ const Product = ({product, setProducts} ) => {
       }).then((result) => {
         if (result.isConfirmed) {
           apiFetch(`/books/${_id}`, { method: "DELETE" })
-            .then((data) => {
-              console.log(data);
+            .then(() => {
               setProducts((prevProducts) => prevProducts.filter((product) => product._id !== id));
               Swal.fire('Book has been Deleted Successfully!', '', 'success');
               toast.success('Book Item removed Successfully!!')

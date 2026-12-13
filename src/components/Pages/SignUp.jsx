@@ -21,10 +21,8 @@ const SignUp = () => {
         
         setSignUpError('');
         return createUser(data.email, data.password)
-        .then(result =>{
+        .then(() =>{
             setLoading(true)
-            const user=result.user;
-            console.log(user);
             
             
             const userInfo={
@@ -38,14 +36,14 @@ const SignUp = () => {
             })
             .catch(err=>{
                 // The account exists now; save it without the rejected profile data.
-                console.log(err)
+                console.error(err)
                 toast.error(friendlyAuthError(err))
                 saveUser(data.name,data.email,undefined);
             });
            
         })
         .catch(error=>{
-            console.log(error)
+            console.error(error)
             setLoading(false)
             setSignUpError(friendlyAuthError(error))
         });   
@@ -91,10 +89,10 @@ const SignUp = () => {
                     <input id="signup-password" type="password" autoComplete="new-password" placeholder="Create a password"
                         {...register("password",{
                             required:'Password is required',
-                            minLength:{value:6,message: "Password must be 6 character long"},
-                            pattern:{value: /(?=.*[A-Z])(?=.*[!@#$&*])(?=.*[0-9])/ , message:'Password must have uppercase number special character'}
+                            // 6 is the shortest password Firebase Auth accepts; no other rules.
+                            minLength:{value:6,message: "Password must be at least 6 characters"}
                         })} className={inputClass}/>
-                    {!errors.password && <p className="mt-1 text-xs opacity-60">At least 6 characters, with an uppercase letter, a number and one of ! @ # $ &amp; *</p>}
+                    {!errors.password && <p className="mt-1 text-xs opacity-60">At least 6 characters (e.g. 123456)</p>}
                 </Field>
 
                 <Field label="Photo URL" htmlFor="signup-photo" error={errors.photoURL?.message}>
