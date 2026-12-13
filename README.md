@@ -75,7 +75,8 @@ book-berry/
    ```sh
    npm --prefix server run db:memory     # prints mongodb://127.0.0.1:27018/
    ```
-4. Seed sample books into an empty database
+4. Seed the sample books from `server/data/books.json` (adds only titles not already in the
+   database, so re-run it after adding books to that file; existing books are left untouched)
    ```sh
    npm run server:seed
    ```

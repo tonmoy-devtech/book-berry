@@ -3,9 +3,9 @@
     {
       "title": "Treasure",
       "subject": "Fiction",
-      "author": "Clive Cussler and Justin Scott",
+      "author": "Clive Cussler",
       "pages": 547,
-      "price": 480,
+      "price": 140,
       "language": "English",
       "description": "A violent rise of fundamentalism in Mexico and Egypt has the United States captive inside its own borders, but when the Egyptian Secretary General of the United Nations survives a murderous plane crash in Greenland, Dirk Pitt is pulled into the storm.",
       "image_url": "/covers/treasure.jpg",
@@ -18,7 +18,7 @@
       "subject": "Thrillers",
       "author": "Stephen",
       "pages": 714,
-      "price": 510,
+      "price": 170,
       "language": "English",
       "description": "Roland Deschain and his ka-tet are bearing southeast through the forests of Mid-World, the almost timeless landscape that seems to stretch from the wreckage of civility that defined Roland's youth to the crimson chaos that seems the future's only promise.",
       "image_url": "/covers/wolves-of-the-calla.jpg",
@@ -44,7 +44,7 @@
       "subject": "Thrillers",
       "author": "Peter J. Dyck",
       "pages": 430,
-      "price": 380,
+      "price": 205,
       "language": "English",
       "description": "Susannah, now pregnant, has yet another taking control of her. The demon-mother, Mia, uses Susannah and Black Thirteen to transport to New York City of 1999. Jake, Oy, and Pere Callahan must rescue Susannah.",
       "image_url": "/covers/the-dark-tower-vi.jpg",
@@ -57,7 +57,7 @@
       "subject": "Education",
       "author": "James Clear",
       "pages": 320,
-      "price": 280,
+      "price": 180,
       "language": "English",
       "description": "No matter your goals, Atomic Habits offers a proven framework for improving every day. James Clear, one of the world's leading experts on habit formation, reveals practical strategies that will teach you exactly how to form good habits, break bad ones, and master the tiny behaviors that lead to remarkable results.",
       "image_url": "/covers/atomic-habits.jpg",
@@ -70,12 +70,64 @@
       "subject": "Economics",
       "author": "Morgan Housel",
       "pages": 256,
-      "price": 210,
+      "price": 110,
       "language": "English",
       "description": "Timeless lessons on wealth, greed, and happiness doing well with money isn’t necessarily about what you know. It’s about how you behave. And behavior is hard to teach, even to really smart people. How to manage money, invest it, and make business decisions are typically considered to involve a lot of mathematical calculations.",
       "image_url": "/covers/the-psychology-of-money.jpg",
       "stock": {
         "quantity": 5
+      }
+    },
+    {
+      "title": "Deception Point",
+      "subject": "Thrillers",
+      "author": "Dan Brown",
+      "pages": 438,
+      "price": 160,
+      "language": "English",
+      "description": "Deception Point is a 2001 mystery-thriller novel by American author Dan Brown. It is Brown's third novel. It was published by Simon & Schuster.",
+      "image_url": "/covers/deception-point.jpg",
+      "stock": {
+        "quantity": 12
+      }
+    },
+    {
+      "title": "Flowers in the Attic and Petals on the Wind",
+      "subject": "Fiction",
+      "author": "V.C. Andrews",
+      "pages": 802,
+      "price": 260,
+      "language": "English",
+      "description": "The four children had such perfect lives until their father died. Their beautiful mother was left with no money and they had to move out of their lovely house in the dead of night. Two novels in one volume.",
+      "image_url": "/covers/flowers-in-the-attic.jpg",
+      "stock": {
+        "quantity": 4
+      }
+    },
+    {
+      "title": "Dracula",
+      "subject": "Horror",
+      "author": "Bram Stoker",
+      "pages": 384,
+      "price": 120,
+      "language": "English",
+      "description": "Dracula is one of the most famous public-domain horror novels in existence, responsible not just for introducing the eponymous Count Dracula, but for introducing many of the common tropes we see in modern horror fiction.",
+      "image_url": "/covers/dracula.jpg",
+      "stock": {
+        "quantity": 18
+      }
+    },
+    {
+      "title": "The Great Gatsby",
+      "subject": "Classics",
+      "author": "F. Scott Fitzgerald",
+      "pages": 185,
+      "price": 70,
+      "language": "English",
+      "description": "The Great Gatsby is a novel that needs no introduction for a certain generation of American readers. Long taught as required reading in American schools, it follows the mysterious millionaire Jay Gatsby and his pursuit of Daisy Buchanan on Long Island in the Jazz Age.",
+      "image_url": "/covers/the-great-gatsby.jpg",
+      "stock": {
+        "quantity": 9
       }
     }
   ]
