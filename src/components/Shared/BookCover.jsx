@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import { useEffect, useRef, useState } from "react";
 
 // Give up on a cover that hasn't loaded by then (dead hosts can hang ~15-30s).
@@ -51,20 +50,30 @@ export const GeneratedCover = ({ title = "Untitled", author = "" }) => {
  * `className` styles the frame (size, rounding, shadow).
  */
 const BookCover = ({ src, title, author, className = "", eager = false, zoomOnHover = false }) => {
-  const [failed, setFailed] = useState(!src);
-  const [loaded, setLoaded] = useState(false);
+  // Status is stored together with the src it belongs to. A new src therefore starts as
+  // "loading" by itself, and nothing resets the status after the image has reported in.
+  // (Resetting it in an effect raced with cached images, whose load event can fire first,
+  // leaving the cover hidden behind the placeholder.)
+  const [status, setStatus] = useState({ src, value: src ? "loading" : "failed" });
+  const state = status.src === src ? status.value : src ? "loading" : "failed";
+  const failed = state === "failed";
+  const loaded = state === "loaded";
   const imgRef = useRef(null);
 
   useEffect(() => {
-    setFailed(!src);
-    setLoaded(false);
     if (!src) return;
-    let timer;
     const img = imgRef.current;
+    const settle = () =>
+      setStatus((prev) =>
+        prev.src === src && prev.value !== "loading"
+          ? prev
+          : { src, value: img?.complete && img.naturalWidth ? "loaded" : "failed" }
+      );
+    // Already decoded (e.g. from cache) before this effect ran.
+    if (img?.complete && img.naturalWidth) setStatus({ src, value: "loaded" });
+    let timer;
     const startTimer = () => {
-      timer = setTimeout(() => {
-        if (!img?.complete || !img.naturalWidth) setFailed(true);
-      }, LOAD_TIMEOUT_MS);
+      timer = setTimeout(settle, LOAD_TIMEOUT_MS);
     };
     // Lazy images only start loading near the viewport, so start the clock then.
     if (eager || !("IntersectionObserver" in window) || !img) {
@@ -103,8 +112,8 @@ const BookCover = ({ src, title, author, className = "", eager = false, zoomOnHo
             }`}
             loading={eager ? "eager" : "lazy"}
             decoding="async"
-            onLoad={() => setLoaded(true)}
-            onError={() => setFailed(true)}
+            onLoad={() => setStatus({ src, value: "loaded" })}
+            onError={() => setStatus({ src, value: "failed" })}
           />
         </>
       )}
