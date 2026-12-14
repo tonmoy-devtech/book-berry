@@ -1,5 +1,6 @@
 const createError = require("http-errors");
 const jwt = require("jsonwebtoken");
+const { verifyFirebaseIdToken } = require("../firebaseToken");
 
 function getBearerToken(req) {
   const header = req.headers.authorization || "";
@@ -14,37 +15,15 @@ function getBearerToken(req) {
  * Builds the auth middlewares used by the API.
  *
  * - verifyFirebaseToken: proves the caller is signed in with Firebase (used only to
- *   issue our own access token). Needs just the Firebase project id, no service account.
+ *   issue our own access token). Checks the ID token against Google's public keys; needs just
+ *   the Firebase project id, no service account and no firebase-admin.
  * - verifyJWT: checks the access token issued by PUT /user/:email on every protected route.
  * - verifyAdmin: after verifyJWT, only lets admins through (role is signed into the token).
  */
 function createAuth({ jwtSecret, jwtExpiresIn, firebaseProjectId }) {
-  // firebase-admin is large; load it on the first sign-in instead of at startup so the API
-  // (and serverless cold starts) is ready sooner for the public book routes.
-  let firebaseAuth;
-  const getFirebaseAuth = () => {
-    if (!firebaseAuth) {
-      const { initializeApp, getApps } = require("firebase-admin/app");
-      const { getAuth } = require("firebase-admin/auth");
-      const firebaseApp =
-        getApps().find((app) => app.name === "book-berry") ||
-        initializeApp({ projectId: firebaseProjectId }, "book-berry");
-      firebaseAuth = getAuth(firebaseApp);
-    }
-    return firebaseAuth;
-  };
-
   const verifyFirebaseToken = async (req, res, next) => {
-    let auth;
     try {
-      auth = getFirebaseAuth();
-    } catch (error) {
-      // Not the visitor's fault (e.g. firebase-admin missing from the deployment): say so.
-      console.error("Firebase Admin could not start:", error);
-      return next(createError(500, `Sign-in verification is unavailable on the server (${error.code || error.message}).`));
-    }
-    try {
-      const decoded = await auth.verifyIdToken(getBearerToken(req));
+      const decoded = await verifyFirebaseIdToken(getBearerToken(req), firebaseProjectId);
       if (!decoded.email) {
         throw createError(403, "Your sign-in account has no email address.");
       }
