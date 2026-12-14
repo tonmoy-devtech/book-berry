@@ -1,57 +1,64 @@
-import AccountCircleIcon from "@mui/icons-material/AccountCircle";
-import CancelIcon from "@mui/icons-material/Cancel";
-import MenuIcon from "@mui/icons-material/Menu";
-import NotificationsIcon from '@mui/icons-material/Notifications';
-import WbSunnyIcon from "@mui/icons-material/WbSunny";
+import { useContext } from "react";
+import { FaArrowRightFromBracket, FaBars, FaBarsStaggered, FaRegUser, FaXmark } from "react-icons/fa6";
+import { Link, useNavigate } from "react-router-dom";
+import { AuthContext } from "../Context/AuthProvider";
+import ThemeToggle from "../Shared/ThemeToggle";
+
+const iconButton = "btn btn-ghost btn-circle text-xl text-white hover:bg-white/15";
 
 const AdminNavbar = ({ handleMenu, display, handleMinimize, minimize }) => {
-  return (
-    <nav className="bg-[#00897B] p-4 text-white flex justify-between items-center h-16">
-      <div
-        className={`font-semibold flex ${minimize ? "gap-0" : "gap-4"} items-center transition duration-[400ms] ease-linear`}
-      >
-        <div
-          className={`${
-            minimize ? "overflow-hidden opacity-0 w-0" : "opacity-100 w-[10rem]"
-          } text-xl font-semibold transition-all duration-[400ms] ease-linear`}
-        >
-          Dashboard
-        </div>
+  const { user, logOut } = useContext(AuthContext);
+  const navigate = useNavigate();
 
-        <span
-          className={`cursor-pointer hidden lg:block bg-[#00897B] rounded-lg ${minimize ? "px-4 rotate-180":""} p-2 transform transition-transform duration-[400ms] ease-linear`}
+  const handleLogout = () =>
+    logOut()
+      .then(() => navigate("/login"))
+      .catch((error) => console.error(error));
+
+  return (
+    <nav className="flex h-16 shrink-0 items-center justify-between bg-[#00897B] px-3 text-white shadow md:px-4">
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
           onClick={handleMinimize}
+          className={`${iconButton} hidden lg:inline-flex`}
+          aria-label={minimize ? "Expand sidebar" : "Collapse sidebar"}
+          title={minimize ? "Expand sidebar" : "Collapse sidebar"}
         >
-          <img src="https://multivendorbd.vercel.app/images/icons/menu-fold-line.svg" className="w-6 h-6" />
-        </span>
+          <FaBarsStaggered className={`transition-transform duration-300 ${minimize ? "rotate-180" : ""}`} />
+        </button>
+        <Link to="/" className="text-xl font-bold italic font-mono md:text-2xl">
+          BookBerry
+        </Link>
+        <span className="badge border-none bg-white/20 text-white">Admin</span>
       </div>
 
-      <div className="lg:pr-5 flex space-x-2 lg:space-x-4 items-center">
-        <div className="cursor-pointer">
-          <WbSunnyIcon className="h-6 w-6" />
+      <div className="flex items-center gap-1 md:gap-2">
+        <ThemeToggle className={iconButton} />
+        <div className="hidden items-center gap-2 md:flex">
+          {user?.photoURL ? (
+            <img src={user.photoURL} alt="" className="h-9 w-9 rounded-full object-cover ring-2 ring-white/40" />
+          ) : (
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-white/20">
+              <FaRegUser />
+            </span>
+          )}
+          <span className="max-w-[160px] truncate text-sm font-medium" title={user?.email}>
+            {user?.displayName || user?.email}
+          </span>
         </div>
-        <div className="cursor-pointer">
-          <NotificationsIcon className="h-6 w-6" />
-        </div>
-        <div className="block lg:hidden">
-          <div className="cursor-pointer">
-            <AccountCircleIcon className="h-10 w-10" />
-          </div>
-        </div>
-        <div className="block lg:hidden">
-          <div className="cursor-pointer" onClick={handleMenu}>
-            {display ? (
-              <CancelIcon className={`h-10 w-10`} />
-            ) : (
-              <MenuIcon className={`h-10 w-10`} />
-            )}
-          </div>
-        </div>
-        <div className="hidden lg:block">
-          <div className="cursor-pointer">
-            <AccountCircleIcon className="h-10 w-10" />
-          </div>
-        </div>
+        <button type="button" onClick={handleLogout} className={iconButton} aria-label="Log out" title="Log out">
+          <FaArrowRightFromBracket />
+        </button>
+        <button
+          type="button"
+          onClick={handleMenu}
+          className={`${iconButton} lg:hidden`}
+          aria-label={display ? "Close menu" : "Open menu"}
+          aria-expanded={display}
+        >
+          {display ? <FaXmark /> : <FaBars />}
+        </button>
       </div>
     </nav>
   );

@@ -1,23 +1,23 @@
-import { useContext, useState } from "react";
+import { Suspense, useContext, useState } from "react";
 import toast from "react-hot-toast";
-import { FaBagShopping } from "react-icons/fa6";
-import { Link, useLoaderData, useLocation, useNavigate } from "react-router-dom";
+import { FaBagShopping, FaCartPlus } from "react-icons/fa6";
+import { Await, Link, useAsyncError, useLoaderData, useLocation, useNavigate } from "react-router-dom";
 import { ensureAuthToken } from "../../../api/auth";
+import { applyStock } from "../../../api/booksStore";
 import { apiFetch } from "../../../api/client";
 import { AuthContext } from "../../Context/AuthProvider";
+import { useCart } from "../../Context/cart";
 import BookCover from "../../Shared/BookCover";
 import QuantityStepper from "../../Shared/QuantityStepper";
 import StockBadge from "../../Shared/StockBadge";
+import { alert, escapeHtml } from "../../utilities/alert";
 
 const money = (n) => `${Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}$`;
 
-// SweetAlert is only needed when buying, so it is loaded on demand.
-const swal = () => import("sweetalert2").then((m) => m.default);
-
-const BookDetails = () => {
-  const book = useLoaderData();
+const BookDetails = ({ book, loadingMore = false }) => {
   const { _id, title, subject, author, description, image_url, pages, price, language } = book;
   const { user } = useContext(AuthContext);
+  const { addItem, openCart, quantityOf } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -29,10 +29,15 @@ const BookDetails = () => {
   const maxQty = Math.max(1, stock?.maxPerOrder || 1);
   const total = (Number(price) || 0) * quantity;
 
+  const updateStock = (fresh) => {
+    setStock(fresh);
+    applyStock({ [_id]: fresh });
+  };
+
   const refreshStock = () =>
     apiFetch(`/books/${_id}`, { token: null })
       .then((fresh) => {
-        setStock(fresh.stock);
+        updateStock(fresh.stock);
         setQuantity((q) => Math.min(q, Math.max(1, fresh.stock.maxPerOrder)));
       })
       .catch(() => {});
@@ -43,13 +48,11 @@ const BookDetails = () => {
       navigate("/login", { state: { from: location } });
       return;
     }
-    const Swal = await swal();
-    const confirm = await Swal.fire({
+    const confirm = await alert({
       title: "Confirm your order",
-      html: `<b>${quantity} × ${title.replace(/</g, "&lt;")}</b><br/>Total: <b>${money(total)}</b>`,
+      html: `<b>${quantity} × ${escapeHtml(title)}</b><br/>Total: <b>${money(total)}</b>`,
       showCancelButton: true,
       confirmButtonText: "Place order",
-      confirmButtonColor: "#00897B",
     });
     if (!confirm.isConfirmed) return;
 
@@ -60,13 +63,12 @@ const BookDetails = () => {
         method: "POST",
         body: { quantity },
       });
-      setStock(newStock);
+      updateStock(newStock);
       setQuantity(1);
-      Swal.fire({
+      alert({
         icon: "success",
         title: "Order confirmed!",
-        html: `${order.quantity} × ${order.title.replace(/</g, "&lt;")}<br/>Total: <b>${money(order.total)}</b><br/><small>Order #${String(order._id).slice(-8).toUpperCase()}</small>`,
-        confirmButtonColor: "#00897B",
+        html: `${order.quantity} × ${escapeHtml(order.title)}<br/>Total: <b>${money(order.total)}</b><br/><small>Order #${String(order._id).slice(-8).toUpperCase()}</small>`,
       });
     } catch (error) {
       if (error.status === 401) {
@@ -81,6 +83,18 @@ const BookDetails = () => {
     }
   };
 
+
+  const inCart = quantityOf(_id);
+  const handleAddToCart = () => {
+    const added = addItem({ ...book, stock }, quantity);
+    if (added) {
+      toast.success(`Added ${added} × ${title} to cart`, { id: `cart-${_id}` });
+      setQuantity(1);
+      openCart();
+    } else {
+      toast.error("You already have all available copies in your cart.", { id: `cart-${_id}` });
+    }
+  };
 
   return (
     <div className="mx-auto max-w-5xl py-6 md:py-12">
@@ -141,7 +155,21 @@ const BookDetails = () => {
                 {buying ? <span className="loading loading-spinner loading-sm" /> : <FaBagShopping />}
                 {soldOut ? "Out of stock" : buying ? "Placing order…" : "Buy now"}
               </button>
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                disabled={soldOut || buying}
+                className="btn min-w-[150px] flex-1 btn-outline border-[#00897B] text-[#00897B] hover:border-[#00897B] hover:bg-[#00897B] hover:text-white sm:flex-none"
+              >
+                <FaCartPlus /> Add to cart
+              </button>
             </div>
+            {inCart > 0 && (
+              <p className="mt-3 text-sm">
+                <span className="opacity-75">{inCart} in your cart · </span>
+                <button type="button" onClick={openCart} className="link font-semibold text-[#00897B]">View cart</button>
+              </p>
+            )}
             {!soldOut && (
               <p className="mt-3 text-sm opacity-75">
                 Subtotal <span className="font-semibold text-base-content">{money(total)}</span>
@@ -167,14 +195,47 @@ const BookDetails = () => {
         </div>
       </div>
 
-      {description && (
-        <section className="mt-12 border-t border-base-300 pt-8 md:mt-14">
+      {loadingMore ? (
+        <section className="mt-12 border-t border-base-300 pt-8 md:mt-14" aria-busy="true">
           <h2 className="text-2xl font-semibold mb-3">About this book</h2>
-          <p className="leading-relaxed opacity-90">{description}</p>
+          <div className="space-y-2 animate-pulse motion-reduce:animate-none">
+            <div className="h-4 w-full rounded bg-base-300" />
+            <div className="h-4 w-11/12 rounded bg-base-300" />
+            <div className="h-4 w-2/3 rounded bg-base-300" />
+          </div>
         </section>
+      ) : (
+        description && (
+          <section className="mt-12 border-t border-base-300 pt-8 md:mt-14">
+            <h2 className="text-2xl font-semibold mb-3">About this book</h2>
+            <p className="leading-relaxed opacity-90">{description}</p>
+          </section>
+        )
       )}
     </div>
   );
 };
 
-export default BookDetails;
+const DetailsError = () => {
+  const error = useAsyncError();
+  return (
+    <div className="py-24 text-center">
+      <p className="text-red-600">{error?.status === 404 ? "This book could not be found." : error?.message || "Could not load this book."}</p>
+      <Link to="/books" className="btn btn-sm mt-4">Back to all books</Link>
+    </div>
+  );
+};
+
+const BookDetailsPage = () => {
+  const data = useLoaderData();
+  if (!data?.preview) return <BookDetails key={data._id} book={data} />;
+  return (
+    <Suspense fallback={<BookDetails key={data.preview._id} book={data.preview} loadingMore />}>
+      <Await resolve={data.book} errorElement={<DetailsError />}>
+        {(book) => <BookDetails key={book._id} book={book} />}
+      </Await>
+    </Suspense>
+  );
+};
+
+export default BookDetailsPage;

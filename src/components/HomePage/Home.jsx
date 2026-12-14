@@ -1,5 +1,4 @@
-import { Suspense } from "react";
-import { Await, useAsyncError, useLoaderData } from "react-router-dom";
+import { useBooks } from "../../api/booksStore";
 import About from "../Pages/About";
 import Feedback from "../Pages/Feedback";
 import Services from "../Pages/Services";
@@ -16,24 +15,21 @@ const BooksPlaceholder = ({ children }) => (
     </div>
 );
 
-const BooksError = () => {
-    const error = useAsyncError();
-    return <BooksPlaceholder><p className="text-red-600">{error?.message || "Could not load books."}</p></BooksPlaceholder>;
-};
-
 const Home = () => {
-    const { books } = useLoaderData();
+    const { books, error } = useBooks();
     return (
         <div>
            <section>
             <Banner/>
            </section>
            <section>
-            <Suspense fallback={<Books loading/>}>
-                <Await resolve={books} errorElement={<BooksError/>}>
-                    {(data) => <Books data={data}/>}
-                </Await>
-            </Suspense>
+            {books ? (
+                <Books data={books}/>
+            ) : error ? (
+                <BooksPlaceholder><p className="text-red-600">{error.message || "Could not load books."}</p></BooksPlaceholder>
+            ) : (
+                <Books loading/>
+            )}
            </section>
            <section>
             <About/>

@@ -1,7 +1,7 @@
 import { createUserWithEmailAndPassword, getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile } from 'firebase/auth';
 import { createContext, useEffect, useState } from 'react';
 import app from '../../../firebase.config';
-import { clearAuthToken, hasFreshAuthToken, setAuthToken } from '../../api/auth';
+import { clearAuthToken, getTokenRole, hasFreshAuthToken, setAuthToken } from '../../api/auth';
 
 export const AuthContext=createContext();
 
@@ -10,6 +10,9 @@ export const AuthContext=createContext();
 const AuthProvider = ({children}) => {
     const [user,setUser]=useState(null);
     const [loading,setLoading]=useState(true);
+    // "admin" | "user" | null — read from the API token, which the server signs.
+    const [role,setRole]=useState(null);
+    const refreshRole=()=>setRole(getTokenRole(auth.currentUser?.email));
     const createUser=(email,password)=>{
         setLoading(true)
         return createUserWithEmailAndPassword(auth,email,password);
@@ -36,6 +39,7 @@ const AuthProvider = ({children}) => {
         setUser(currentUser);
         if (!currentUser) {
             clearAuthToken();
+            setRole(null);
         } else if (!hasFreshAuthToken(currentUser.email)) {
             // Every sign-in method (email, Google, GitHub) gets an API access token here.
             try {
@@ -45,6 +49,7 @@ const AuthProvider = ({children}) => {
                 clearAuthToken();
             }
         }
+        setRole(currentUser ? getTokenRole(currentUser.email) : null);
         setLoading(false);
     })
     return ()=>unsubscribe();
@@ -53,6 +58,7 @@ const AuthProvider = ({children}) => {
     const logOut =()=>{
         setLoading(true)
         clearAuthToken();
+        setRole(null);
         return signOut(auth);
     }
 
@@ -67,7 +73,10 @@ const AuthProvider = ({children}) => {
         loading,
         logInWithGoogle,
         signInWithGithub,
-        setLoading
+        setLoading,
+        role,
+        isAdmin: role === 'admin',
+        refreshRole
     }
 
     return (

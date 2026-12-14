@@ -30,7 +30,7 @@ function pickBookFields(body = {}) {
   return book;
 }
 
-function createBookRouter({ verifyJWT }) {
+function createBookRouter({ verifyJWT, verifyAdmin }) {
   const router = express.Router();
 
   // List view: everything except the long description (only the details page needs it).
@@ -40,7 +40,10 @@ function createBookRouter({ verifyJWT }) {
     asyncHandler(async (req, res) => {
       const { books } = getCollections();
       const projection = req.query.full === "true" ? {} : { description: 0 };
-      res.set("Cache-Control", "no-cache"); // always revalidate; unchanged lists come back as 304 via ETag
+      // Browsers always revalidate (unchanged lists come back as 304 via ETag). A shared CDN
+      // (Vercel) may answer from its cache for 15 s and keep serving a stale copy while it
+      // refreshes in the background, so most visitors never wait for the database.
+      res.set("Cache-Control", "public, max-age=0, s-maxage=15, stale-while-revalidate=300");
       res.json((await books.find({}, { projection }).toArray()).map(withStock));
     })
   );
@@ -59,6 +62,7 @@ function createBookRouter({ verifyJWT }) {
   router.post(
     "/",
     verifyJWT,
+    verifyAdmin,
     asyncHandler(async (req, res) => {
       const book = pickBookFields(req.body);
       if (!book.title) throw createError(400, "Book title is required");
@@ -72,6 +76,7 @@ function createBookRouter({ verifyJWT }) {
   router.patch(
     "/:id",
     verifyJWT,
+    verifyAdmin,
     asyncHandler(async (req, res) => {
       const _id = parseId(req.params.id);
       const updates = pickBookFields(req.body);
@@ -127,6 +132,7 @@ function createBookRouter({ verifyJWT }) {
   router.delete(
     "/:id",
     verifyJWT,
+    verifyAdmin,
     asyncHandler(async (req, res) => {
       const { books } = getCollections();
       const result = await books.deleteOne({ _id: parseId(req.params.id) });

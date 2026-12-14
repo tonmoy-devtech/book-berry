@@ -3,6 +3,7 @@ import {
   FaArrowRightFromBracket,
   FaBars,
   FaBookOpen,
+  FaCartShopping,
   FaCircleInfo,
   FaCommentDots,
   FaGauge,
@@ -13,6 +14,7 @@ import {
 } from "react-icons/fa6";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "../Context/AuthProvider";
+import { useCart } from "../Context/cart";
 import ThemeToggle from "./ThemeToggle";
 
 const NAV_LINKS = [
@@ -35,8 +37,33 @@ const Avatar = ({ user, size = "w-9 h-9" }) =>
     </span>
   );
 
+// Navbar cart button: opens the cart sidebar; the badge shows how many books are in it.
+const CartButton = () => {
+  const { count, openCart } = useCart();
+  const label = count ? `Open cart, ${count} item${count === 1 ? "" : "s"}` : "Open cart";
+  return (
+    <button
+      type="button"
+      onClick={openCart}
+      className="btn btn-ghost btn-circle relative text-xl text-[#00897B] hover:text-warning ml-1 md:ml-3"
+      aria-label={label}
+      title="Cart"
+    >
+      <FaCartShopping />
+      {count > 0 && (
+        <span
+          key={count}
+          className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-warning px-1 text-[11px] font-bold leading-none text-black shadow animate-[cart-pop_250ms_ease-out] motion-reduce:animate-none"
+        >
+          {count > 99 ? "99+" : count}
+        </span>
+      )}
+    </button>
+  );
+};
+
 const Header = () => {
-  const { user, logOut } = useContext(AuthContext);
+  const { user, logOut, isAdmin } = useContext(AuthContext);
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -80,9 +107,11 @@ const Header = () => {
           ))}
           {user?.uid ? (
             <>
-              <Link to="/dashboard" className={desktopLink(pathname.startsWith("/dashboard"))}>
-                Dashboard
-              </Link>
+              {isAdmin && (
+                <Link to="/dashboard" className={desktopLink(pathname.startsWith("/dashboard"))}>
+                  Dashboard
+                </Link>
+              )}
               <button
                 onClick={handleLogout}
                 className="rounded-xl bg-[#00897B] px-4 py-1.5 font-semibold text-white hover:bg-warning"
@@ -103,6 +132,7 @@ const Header = () => {
           )}
         </nav>
 
+        <CartButton />
         <ThemeToggle />
 
         {/* Mobile menu button */}
@@ -161,14 +191,19 @@ const Header = () => {
               <div className="flex items-center gap-3 px-2 pb-1">
                 <Avatar user={user} />
                 <div className="min-w-0">
-                  <p className="truncate font-semibold">{user.displayName || "Reader"}</p>
+                  <p className="truncate font-semibold">
+                    {user.displayName || "Reader"}
+                    {isAdmin && <span className="badge badge-sm ml-2 border-none bg-[#00897B] text-white">Admin</span>}
+                  </p>
                   <p className="truncate text-xs opacity-60">{user.email}</p>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                <Link to="/dashboard" className="btn btn-sm h-10 btn-outline border-base-300">
-                  <FaGauge /> Dashboard
-                </Link>
+              <div className={`grid gap-2 ${isAdmin ? "grid-cols-2" : "grid-cols-1"}`}>
+                {isAdmin && (
+                  <Link to="/dashboard" className="btn btn-sm h-10 btn-outline border-base-300">
+                    <FaGauge /> Dashboard
+                  </Link>
+                )}
                 <button onClick={handleLogout} className="btn btn-sm h-10 border-none bg-[#00897B] text-white hover:bg-[#00695C]">
                   <FaArrowRightFromBracket /> Log out
                 </button>

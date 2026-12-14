@@ -1,4 +1,5 @@
 import { Outlet, ScrollRestoration } from "react-router-dom";
+import CartDrawer from "../Shared/CartDrawer";
 import Footer from "../Shared/Footer";
 import Header from "../Shared/Header";
 
@@ -10,6 +11,7 @@ const MainLayout = () => {
                 <Outlet/>
             </div>
             <Footer/>
+            <CartDrawer/>
             {/* New pages open at the top; Back/Forward restore where you were. */}
             <ScrollRestoration/>
         </div>

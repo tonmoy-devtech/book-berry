@@ -2,6 +2,8 @@ require("dotenv").config({ path: require("path").join(__dirname, "..", ".env") }
 
 const isProduction = process.env.NODE_ENV === "production";
 
+const DEFAULT_ADMIN_EMAILS = "tonmoy@gmail.com,admin@gmail.com";
+
 const required = ["MONGODB_URI", "JWT_SECRET_TOKEN", "FIREBASE_PROJECT_ID"];
 
 function loadConfig() {
@@ -19,6 +21,13 @@ function loadConfig() {
     .map((origin) => origin.trim().replace(/\/$/, ""))
     .filter(Boolean);
 
+  // Accounts that get the "admin" role (may manage books in the dashboard). Everyone else is a
+  // "user". A role can also be set to "admin" directly in userCollection.
+  const adminEmails = (process.env.ADMIN_EMAILS || DEFAULT_ADMIN_EMAILS)
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+
   return {
     isProduction,
     port: Number(process.env.PORT) || 5000,
@@ -28,6 +37,7 @@ function loadConfig() {
     jwtExpiresIn: process.env.JWT_EXPIRES_IN || "1d",
     firebaseProjectId: process.env.FIREBASE_PROJECT_ID,
     corsOrigins,
+    adminEmails,
   };
 }
 
