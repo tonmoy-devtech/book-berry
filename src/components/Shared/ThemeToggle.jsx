@@ -15,7 +15,9 @@ const getInitialTheme = () => {
   return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 };
 
-const ThemeToggle = () => {
+const DEFAULT_CLASS = "btn btn-ghost btn-circle text-xl text-[#00897B] hover:text-warning ml-2 md:ml-4";
+
+const ThemeToggle = ({ className = DEFAULT_CLASS }) => {
   const [theme, setTheme] = useState(getInitialTheme);
 
   useEffect(() => {
@@ -34,7 +36,7 @@ const ThemeToggle = () => {
     <button
       type="button"
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="btn btn-ghost btn-circle text-xl text-[#00897B] hover:text-warning ml-2 md:ml-4"
+      className={className}
       aria-label={label}
       title={label}
     >

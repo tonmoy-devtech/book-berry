@@ -1,8 +1,8 @@
-import { defer } from "react-router-dom";
-
 // Single place that knows where the backend lives and how to call it.
-// Set VITE_API_BASE_URL in .env (local) or in the Vercel project settings (production).
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:5000").replace(/\/$/, "");
+// The API is served at /api on the site's own domain: by a Vercel function in production and
+// by the Vite dev server (`npm run dev`) locally. VITE_API_BASE_URL overrides it, e.g.
+// http://localhost:5000 to use a separately started `npm run server:dev`.
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "/api").replace(/\/$/, "");
 
 export const ACCESS_TOKEN_KEY = "access-token";
 
@@ -49,11 +49,6 @@ export async function apiFetch(path, { method = "GET", body, token, signal } = {
   }
   return data;
 }
-
-// For react-router loaders that should NOT block rendering: the page shows right away
-// and the data arrives through <Await resolve={data[key]}>.
-export const deferredApiLoader = (key, path) => ({ request }) =>
-  defer({ [key]: apiFetch(path, { signal: request.signal, token: null }) });
 
 // For react-router loaders: errors become route errors that <ErrorPage/> renders.
 export const apiLoader = (path) => async ({ request }) => {

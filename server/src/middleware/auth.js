@@ -1,7 +1,5 @@
 const createError = require("http-errors");
 const jwt = require("jsonwebtoken");
-const { initializeApp, getApps } = require("firebase-admin/app");
-const { getAuth } = require("firebase-admin/auth");
 
 function getBearerToken(req) {
   const header = req.headers.authorization || "";
@@ -13,21 +11,32 @@ function getBearerToken(req) {
 }
 
 /**
- * Builds the two auth middlewares used by the API.
+ * Builds the auth middlewares used by the API.
  *
  * - verifyFirebaseToken: proves the caller is signed in with Firebase (used only to
  *   issue our own access token). Needs just the Firebase project id, no service account.
  * - verifyJWT: checks the access token issued by PUT /user/:email on every protected route.
+ * - verifyAdmin: after verifyJWT, only lets admins through (role is signed into the token).
  */
 function createAuth({ jwtSecret, jwtExpiresIn, firebaseProjectId }) {
-  const firebaseApp =
-    getApps().find((app) => app.name === "book-berry") ||
-    initializeApp({ projectId: firebaseProjectId }, "book-berry");
-  const firebaseAuth = getAuth(firebaseApp);
+  // firebase-admin is large; load it on the first sign-in instead of at startup so the API
+  // (and serverless cold starts) is ready sooner for the public book routes.
+  let firebaseAuth;
+  const getFirebaseAuth = () => {
+    if (!firebaseAuth) {
+      const { initializeApp, getApps } = require("firebase-admin/app");
+      const { getAuth } = require("firebase-admin/auth");
+      const firebaseApp =
+        getApps().find((app) => app.name === "book-berry") ||
+        initializeApp({ projectId: firebaseProjectId }, "book-berry");
+      firebaseAuth = getAuth(firebaseApp);
+    }
+    return firebaseAuth;
+  };
 
   const verifyFirebaseToken = async (req, res, next) => {
     try {
-      const decoded = await firebaseAuth.verifyIdToken(getBearerToken(req));
+      const decoded = await getFirebaseAuth().verifyIdToken(getBearerToken(req));
       if (!decoded.email) {
         throw createError(403, "Your sign-in account has no email address.");
       }
@@ -48,10 +57,17 @@ function createAuth({ jwtSecret, jwtExpiresIn, firebaseProjectId }) {
     }
   };
 
-  const signAccessToken = (email) =>
-    jwt.sign({ email }, jwtSecret, { expiresIn: jwtExpiresIn });
+  const verifyAdmin = (req, res, next) => {
+    if (req.decoded?.role !== "admin") {
+      return next(createError(403, "Only admins can do this."));
+    }
+    next();
+  };
 
-  return { verifyFirebaseToken, verifyJWT, signAccessToken };
+  const signAccessToken = (email, role = "user") =>
+    jwt.sign({ email, role }, jwtSecret, { expiresIn: jwtExpiresIn });
+
+  return { verifyFirebaseToken, verifyJWT, verifyAdmin, signAccessToken };
 }
 
 module.exports = { createAuth };

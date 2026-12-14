@@ -5,7 +5,7 @@ const { asyncHandler } = require("../middleware/errors");
 
 const PROFILE_FIELDS = ["name", "photoURL"];
 
-function createUserRouter({ verifyFirebaseToken, verifyJWT, signAccessToken }) {
+function createUserRouter({ verifyFirebaseToken, verifyJWT, verifyAdmin, signAccessToken }, { adminEmails = [] } = {}) {
   const router = express.Router();
 
   const ensureOwnEmail = (paramEmail, tokenEmail) => {
@@ -29,10 +29,38 @@ function createUserRouter({ verifyFirebaseToken, verifyJWT, signAccessToken }) {
         if (typeof value === "string" && value.trim()) profile[field] = value.trim();
       }
 
-      const { users } = getCollections();
-      const result = await users.updateOne({ email }, { $set: profile }, { upsert: true });
+      // Emails listed in ADMIN_EMAILS are always admins; anyone else keeps the role stored in
+      // the database ("user" for new accounts, or "admin" if it was set there by hand).
+      const update = { $set: profile };
+      if (adminEmails.includes(email)) update.$set.role = "admin";
+      else update.$setOnInsert = { role: "user" };
 
-      res.status(200).json({ result, token: signAccessToken(email) });
+      const { users } = getCollections();
+      const saved = await users.findOneAndUpdate({ email }, update, {
+        upsert: true,
+        returnDocument: "after",
+        projection: { role: 1 },
+      });
+      const role = saved?.role === "admin" ? "admin" : "user";
+
+      res.status(200).json({ role, token: signAccessToken(email, role) });
+    })
+  );
+
+  // Admins: every saved account (for the dashboard's Users page).
+  router.get(
+    "/",
+    verifyJWT,
+    verifyAdmin,
+    asyncHandler(async (req, res) => {
+      const { users } = getCollections();
+      const list = await users
+        .find({}, { projection: { email: 1, name: 1, photoURL: 1, role: 1 } })
+        .sort({ email: 1 })
+        .limit(1000)
+        .toArray();
+      res.set("Cache-Control", "no-store");
+      res.json(list.map((u) => ({ ...u, role: u.role === "admin" || adminEmails.includes(u.email) ? "admin" : "user" })));
     })
   );
 

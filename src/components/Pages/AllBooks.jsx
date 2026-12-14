@@ -1,5 +1,5 @@
-import { Suspense, useMemo, useState } from "react";
-import { Await, useAsyncError, useLoaderData } from "react-router-dom";
+import { useMemo, useState } from "react";
+import { useBooks } from "../../api/booksStore";
 import BookCard, { BookCardSkeleton } from "../Shared/BookCard";
 
 const BookGrid = ({ books }) => {
@@ -77,26 +77,20 @@ const GridSkeleton = () => (
   </div>
 );
 
-const LoadError = () => {
-  const error = useAsyncError();
-  return <p className="text-center text-red-600 py-16">{error?.message || "Could not load books."}</p>;
-};
-
 const AllBooks = () => {
-  const { books } = useLoaderData();
+  const { books, error } = useBooks();
+  if (books?.length) lastBookCount = books.length;
   return (
     <div className="py-8 md:py-12">
       <h1 className="text-2xl lg:text-4xl font-semibold text-[#00897B] text-center">All Books</h1>
       <p className="text-center opacity-70 mt-2 mb-8 md:mb-12">Browse the whole Book Berry collection</p>
-      <Suspense fallback={<GridSkeleton />}>
-        <Await resolve={books} errorElement={<LoadError />}>
-          {(data) => {
-            const list = Array.isArray(data) ? data : [];
-            if (list.length) lastBookCount = list.length;
-            return <BookGrid books={list} />;
-          }}
-        </Await>
-      </Suspense>
+      {books ? (
+        <BookGrid books={books} />
+      ) : error ? (
+        <p className="text-center text-red-600 py-16">{error.message || "Could not load books."}</p>
+      ) : (
+        <GridSkeleton />
+      )}
     </div>
   );
 };

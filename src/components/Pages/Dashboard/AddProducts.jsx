@@ -1,8 +1,9 @@
 
 import toast from "react-hot-toast";
 import { FaLocationArrow } from "react-icons/fa6";
-import Swal from 'sweetalert2';
+import { refreshBooks } from '../../../api/booksStore';
 import { apiFetch } from '../../../api/client';
+import { alert } from '../../utilities/alert';
 
 const AddProducts = () => {
   const handleSubmit=async(e)=>{
@@ -18,7 +19,7 @@ const AddProducts = () => {
   const language=form.language.value;
   const image_url=form.photo.value;
  const data={title,subject,description,image_url,price,author,pages,language,stock};
- Swal.fire({
+ alert({
   title: "Are you sure to add this item?",
   showDenyButton: true,
   confirmButtonText: "Save",
@@ -28,13 +29,14 @@ const AddProducts = () => {
       apiFetch("/books", { method: "POST", body: data })
         .then(() => {
           
-          Swal.fire("Saved!", "", "success");
+          alert({ icon: "success", title: "Saved!" });
+            refreshBooks({ force: true }).catch(() => {});
           form.reset();
           toast.success('New Book Added Successfully!!')
         })
         .catch((error) => {
           console.error('There was a problem with the fetch operation:', error);
-          Swal.fire("Changes are not saved", error.message, "error");
+          alert({ icon: "error", title: "Changes are not saved", text: error.message });
         });
     }
 })
@@ -60,7 +62,7 @@ const AddProducts = () => {
                       </label>
                       <input
                         className="w-full rounded-lg bg-base-200 text-base-content border border-base-300 focus:border-[#00897B] focus:outline-none p-3 lg:pr-16 pr-3 text-sm" // Added pr-12 class for padding-right
-                        placeholder="Type Food Name"
+                        placeholder="Type Book Name"
                         type="text"
                         id="title"
                       required/>

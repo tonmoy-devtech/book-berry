@@ -4,8 +4,9 @@ import { useState } from "react";
 import toast from 'react-hot-toast';
 import { FaLocationArrow } from "react-icons/fa6";
 import { useLoaderData } from "react-router-dom";
-import Swal from 'sweetalert2';
+import { refreshBooks } from '../../../api/booksStore';
 import { apiFetch } from '../../../api/client';
+import { alert } from '../../utilities/alert';
 
 const UpdateProducts = () => {
     const book=useLoaderData();
@@ -34,7 +35,7 @@ const UpdateProducts = () => {
   const image_url=form.photo.value;
  const data={title,subject,description,image_url,price,pages,language,author,stock};
  
- Swal.fire({
+ alert({
     title: "Do you want to save the changes?",
     showDenyButton: true,
     confirmButtonText: "Save",
@@ -44,12 +45,13 @@ const UpdateProducts = () => {
         apiFetch(`/books/${book._id}`, { method: "PATCH", body: data })
           .then(() => {
             
-            Swal.fire("Saved!", "", "success");
+            alert({ icon: "success", title: "Saved!" });
+            refreshBooks({ force: true }).catch(() => {});
             toast.success('Info has been Updated!!')
           })
           .catch((error) => {
             console.error('There was a problem with the fetch operation:', error);
-            Swal.fire("Changes are not saved", error.message, "error");
+            alert({ icon: "error", title: "Changes are not saved", text: error.message });
           });
       }
   })
@@ -58,7 +60,7 @@ const UpdateProducts = () => {
   };
     return (
         <div>
-            <h2 className="text-center pb-4 md:pb-8 text-xl lg:text-3xl text-[#880769] font-semibold">Edit Book Info</h2>
+            <h2 className="text-center pb-4 md:pb-8 text-xl lg:text-3xl text-[#00897B] font-semibold">Edit Book Info</h2>
             <div className=" lg:col-span-6 md:col-span-4 md:order-1  lg:py-30 md:flex items-center 5xl:ml-[285px] 4xl:ml-[200px] 3xl:ml-[150px] 2xl:ml-[100px] xl:ml-[80px] lg:ml-[40px] md:ml-[20px]">
 
                 {/* =========== Form Part ======= */}
@@ -75,7 +77,7 @@ const UpdateProducts = () => {
                       </label>
                       <input
                         className="w-full rounded-lg bg-base-200 text-base-content border border-base-300 focus:border-[#00897B] focus:outline-none p-3 lg:pr-16 pr-3 text-sm" // Added pr-12 class for padding-right
-                        placeholder="Type Food Name"
+                        placeholder="Type Book Name"
                         type="text"
                         id="title"
                         value={title}

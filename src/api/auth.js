@@ -12,13 +12,25 @@ const readTokenPayload = (token) => {
   }
 };
 
-// True when the stored API token belongs to `email` and is valid for at least another hour.
-export const hasFreshAuthToken = (email) => {
+// Payload of the stored API token if it belongs to `email`, else null.
+const tokenPayloadFor = (email) => {
   const token = getAccessToken();
   const payload = token && readTokenPayload(token);
-  if (!payload?.email || !email || payload.email !== email.toLowerCase()) return false;
+  if (!payload?.email || !email || payload.email !== email.toLowerCase()) return null;
+  return payload;
+};
+
+// True when the stored API token belongs to `email`, carries a role, and is valid for at least
+// another hour. (Tokens issued before roles existed have none and are replaced.)
+export const hasFreshAuthToken = (email) => {
+  const payload = tokenPayloadFor(email);
+  if (!payload?.role) return false;
   return payload.exp * 1000 - Date.now() > 60 * 60 * 1000;
 };
+
+// "admin" or "user" from the stored API token (the server checks it again on every request);
+// null until the signed-in user has a token.
+export const getTokenRole = (email) => tokenPayloadFor(email)?.role || null;
 
 export const clearAuthToken = () => localStorage.removeItem(ACCESS_TOKEN_KEY);
 

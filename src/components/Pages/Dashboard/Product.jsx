@@ -1,72 +1,55 @@
 import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
-import Swal from 'sweetalert2';
-import { apiFetch } from '../../../api/client';
-import BookCover from '../../Shared/BookCover';
+import { refreshBooks, updateBooks } from "../../../api/booksStore";
+import { apiFetch } from "../../../api/client";
+import BookCover from "../../Shared/BookCover";
+import StockBadge from "../../Shared/StockBadge";
+import { alert, escapeHtml } from "../../utilities/alert";
 
+// One book in the admin list: cover, key facts and Details / Update / Delete actions.
+const Product = ({ product }) => {
+  const { image_url, title, author, price, subject, stock, _id } = product;
 
-const Product = ({product, setProducts} ) => {
-    const {image_url,title,author,_id}=product;
-    
-    const handleDelete = async (id) => {
-      Swal.fire({
-        title: 'Do you want to delete?',
-        showCancelButton: true,
-        confirmButtonText: 'Delete',
-        customClass: {
-          actions: 'my-actions',
-          cancelButton: 'order-1 right-gap',
-          confirmButton: 'order-2',
-          denyButton: 'order-3',
-        },
-      }).then((result) => {
-        if (result.isConfirmed) {
-          apiFetch(`/books/${_id}`, { method: "DELETE" })
-            .then(() => {
-              setProducts((prevProducts) => prevProducts.filter((product) => product._id !== id));
-              Swal.fire('Book has been Deleted Successfully!', '', 'success');
-              toast.success('Book Item removed Successfully!!')
-            })
-            .catch((error) => {
-              console.error('There was a problem with the fetch operation:', error);
-              Swal.fire('Failed to delete the book.', error.message, 'error');
-            });
-        }
-      });
-    };
-    return (
-        <div>
-            <div className="w-48 lg:w-72 mt-2 lg:mt-0">
-              <div>
-              <BookCover
-                  src={image_url}
-                  title={title}
-                  author={author}
-                  className="w-28 md:w-40 mx-auto"
-                />
-              </div>
-              <div className="text-center">
-                <h2 className="text-base md:text-xl text-[#00897B] font-semibold my-2">{title}</h2>
-                
-                <div className="card-actions justify-center mt-2">
-                  <Link to={`/books/${_id}`}>
-                  <button className="btn hover:bg-warning bg-[#00897B] text-white">
-                   Details 
-                  </button>
-                  </Link>
-                  <button onClick={()=> handleDelete(_id)} className="btn hover:bg-warning bg-red-600 text-white">
-                   Delete 
-                  </button>
-                  <Link to={`/dashboard/update/${_id}`}>
-                  <button className="btn hover:bg-warning bg-green-600 text-white">
-                   Update 
-                  </button>
-                  </Link>
-                </div>
-              </div>
-            </div>
+  const handleDelete = async () => {
+    const result = await alert({
+      title: "Delete this book?",
+      html: `<b>${escapeHtml(title)}</b> will be removed from the shop.`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Delete",
+      confirmButtonColor: "#dc2626",
+    });
+    if (!result.isConfirmed) return;
+    try {
+      await apiFetch(`/books/${_id}`, { method: "DELETE" });
+      updateBooks((books) => books.filter((b) => b._id !== _id));
+      refreshBooks({ force: true }).catch(() => {});
+      toast.success("Book removed");
+    } catch (error) {
+      console.error(error);
+      alert({ icon: "error", title: "Failed to delete the book", text: error.message });
+    }
+  };
+
+  return (
+    <div className="flex gap-4 rounded-xl border border-base-300 bg-base-200/60 p-4">
+      <BookCover src={image_url} title={title} author={author} className="w-20 shrink-0 rounded md:w-24" />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <h3 className="truncate font-semibold text-[#00897B]" title={title}>{title}</h3>
+        {author && <p className="truncate text-sm opacity-70">{author}</p>}
+        <p className="mt-1 text-sm">
+          <span className="font-semibold">{price}$</span>
+          {subject && <span className="opacity-60"> · {subject}</span>}
+        </p>
+        <StockBadge stock={stock} showCount className="mt-1 !text-xs" />
+        <div className="mt-auto flex flex-wrap gap-2 pt-3">
+          <Link to={`/books/${_id}`} className="btn btn-xs btn-ghost border border-base-300">Details</Link>
+          <Link to={`/dashboard/update/${_id}`} className="btn btn-xs border-none bg-[#00897B] text-white hover:bg-[#00695C]">Update</Link>
+          <button type="button" onClick={handleDelete} className="btn btn-xs border-none bg-red-600 text-white hover:bg-red-700">Delete</button>
         </div>
-    );
+      </div>
+    </div>
+  );
 };
 
 export default Product;

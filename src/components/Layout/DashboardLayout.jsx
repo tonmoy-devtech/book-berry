@@ -1,51 +1,44 @@
 import { useEffect, useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import AdminNavbar from "../Dashboard/AdminNavbar";
 import Sidebar from "../Dashboard/Sidebar";
 import useMediaQuery from "../utilities/useMediaQuery";
 
+// Colours come from daisyUI theme tokens (base-100/200/300, base-content), so the whole
+// dashboard follows the light/dark toggle like the rest of the site.
+const DashboardLayout = () => {
+  const isBetweenMdAndLg = useMediaQuery("(min-width: 1024px) and (max-width: 1300px)");
+  const [display, setDisplay] = useState(false); // mobile sidebar open
+  const [minimize, setMinimize] = useState(false); // desktop sidebar collapsed to icons
+  const { pathname } = useLocation();
 
-const DashboardLayout=()=> {
-  const isBetweenMdAndLg = useMediaQuery('(min-width: 1024px) and (max-width: 1300px)');
-  const [display, setDisplay] = useState(false)
-  const [minimize, setMinimize] = useState(false)
-
-  const handleMenu = () =>{
-    setDisplay(!display)
-  }
-
-  const handleMinimizeSidebar = () =>[
-    setMinimize(!minimize)
-  ]
-
-    
-  useEffect(() => {
-    if (isBetweenMdAndLg) {
-      setMinimize(true);
-    }else {
-      setMinimize(false);
-    }
-  }, [isBetweenMdAndLg]);
+  useEffect(() => setMinimize(isBetweenMdAndLg), [isBetweenMdAndLg]);
+  useEffect(() => setDisplay(false), [pathname]);
 
   return (
-    <div className="flex flex-col h-screen bg-slate-800 ">
+    <div className="flex h-screen flex-col bg-base-200 text-base-content">
       <AdminNavbar
-      handleMenu={handleMenu} 
-      display={display}
-      handleMinimize={handleMinimizeSidebar}
-      minimize={minimize}
-      />
-      <div className="flex flex-1 overflow-hidden">
-        <Sidebar
+        handleMenu={() => setDisplay((d) => !d)}
         display={display}
+        handleMinimize={() => setMinimize((m) => !m)}
         minimize={minimize}
-        />
-        <main className="flex-1 sm:rounded-tl-lg lg:rounded-tl-lg dash-bg bg-base-200 text-white p-5">
-          <Outlet/>
+      />
+      <div className="relative flex flex-1 overflow-hidden">
+        {display && (
+          <button
+            type="button"
+            aria-label="Close menu"
+            className="absolute inset-0 z-40 cursor-default bg-black/40 lg:hidden"
+            onClick={() => setDisplay(false)}
+          />
+        )}
+        <Sidebar display={display} minimize={minimize} />
+        <main className="dash-bg flex-1 bg-base-100 p-4 md:p-6 lg:rounded-tl-2xl lg:border-l lg:border-t lg:border-base-300">
+          <Outlet />
         </main>
       </div>
     </div>
-  )
-}
+  );
+};
 
 export default DashboardLayout;
