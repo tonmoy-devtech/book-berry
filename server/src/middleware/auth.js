@@ -35,15 +35,32 @@ function createAuth({ jwtSecret, jwtExpiresIn, firebaseProjectId }) {
   };
 
   const verifyFirebaseToken = async (req, res, next) => {
+    let auth;
     try {
-      const decoded = await getFirebaseAuth().verifyIdToken(getBearerToken(req));
+      auth = getFirebaseAuth();
+    } catch (error) {
+      // Not the visitor's fault (e.g. firebase-admin missing from the deployment): say so.
+      console.error("Firebase Admin could not start:", error);
+      return next(createError(500, `Sign-in verification is unavailable on the server (${error.code || error.message}).`));
+    }
+    try {
+      const decoded = await auth.verifyIdToken(getBearerToken(req));
       if (!decoded.email) {
         throw createError(403, "Your sign-in account has no email address.");
       }
       req.firebaseUser = { uid: decoded.uid, email: decoded.email.toLowerCase() };
       next();
     } catch (error) {
-      next(error.status ? error : createError(401, "Invalid or expired sign-in, please login again!"));
+      if (error.status) return next(error);
+      // Firebase says why it rejected the token (expired, wrong project, malformed...). Log it and
+      // include the short code so a misconfiguration can be told apart from a stale login.
+      console.warn("Firebase ID token rejected:", error.code, error.message);
+      const network = /fetch|network|ENOTFOUND|ETIMEDOUT|ECONNRESET/i.test(String(error.message));
+      next(
+        network
+          ? createError(503, "Could not reach Google to verify the sign-in. Please try again.")
+          : createError(401, `Invalid or expired sign-in, please login again! (${error.code || "token rejected"})`)
+      );
     }
   };
 

@@ -43,14 +43,14 @@ async function handler(req, res) {
     console.error("API failed to start:", error.message);
     res.statusCode = 503;
     res.setHeader("Content-Type", "application/json");
-    // Outside production, say what is wrong (e.g. a wrong database password) instead of a generic message.
-    const detail = /auth/i.test(error.message)
-      ? "Database login failed: the password in MONGODB_URI (server/.env) is wrong."
-      : error.message;
-    const message =
-      process.env.NODE_ENV === "production"
-        ? "The server is starting up or misconfigured. Please try again shortly."
-        : `API cannot start — ${detail}`;
+    // Say what kind of problem it is (never secret values) so a broken deploy is easy to fix.
+    const message = /Missing required environment variable/.test(error.message)
+      ? `API cannot start: ${error.message.split(". Copy")[0]} — add it in Vercel > Settings > Environment Variables and redeploy.`
+      : /auth/i.test(error.message)
+        ? "API cannot start: database login failed — check the password in MONGODB_URI (special characters must be URL-encoded, e.g. # as %23)."
+        : /Server selection|ENOTFOUND|ETIMEDOUT|ECONNREFUSED|timed out/i.test(error.message)
+          ? "API cannot start: cannot reach the database — in MongoDB Atlas > Network Access allow 0.0.0.0/0, and check the host in MONGODB_URI."
+          : "API cannot start: the server is misconfigured. Check the function logs.";
     res.end(JSON.stringify({ message }));
   }
 }
